@@ -10,7 +10,6 @@
 | [協作流程範例](workflow_examples.md) | 從開 Issue 到合併的三個完整範例與寫法對照 |
 | [Git 工作流程](git_workflow.md) | 日常同步、分支與提交命名、常見問題 |
 | [協作規範](../CONTRIBUTING.md) | 團隊採用的任務、分支、PR 與審查規則 |
-| [工作追蹤看板](project_board.md) | Issue、Milestone、Label 與 GitHub Projects 看板的設定與填寫規則 |
 
 ## 設計與規格
 
