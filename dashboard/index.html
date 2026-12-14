@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>2027RTC 航電儀表板</title>
+<meta name="description" content="2027RTC 航電專案進度、決策、選型、介面與分工總覽，由 repo 文件自動產生。">
+<style>
+:root{
+  --bg:#060a12;--panel:#0c121d;--panel2:#101826;--line:#1c2638;--line2:#263247;
+  --text:#e6edf7;--muted:#8a97ab;--dim:#5b677a;
+  --cyan:#22d3ee;--green:#34d399;--orange:#fb923c;--purple:#a78bfa;--yellow:#fbbf24;--red:#f87171;--grey:#64748b;
+  --radius:14px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text)}
+body{font:14px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;
+  background:
+    radial-gradient(1200px 600px at 85% -10%,rgba(34,211,238,.08),transparent 60%),
+    radial-gradient(900px 500px at -10% 110%,rgba(167,139,250,.07),transparent 60%),var(--bg);
+  min-height:100vh}
+a{color:var(--cyan);text-decoration:none}
+a:hover{text-decoration:underline}
+.app{display:grid;grid-template-columns:232px 1fr;min-height:100vh}
+/* sidebar */
+.side{position:sticky;top:0;height:100vh;padding:22px 16px;border-right:1px solid var(--line);
+  background:linear-gradient(180deg,rgba(12,18,29,.95),rgba(8,12,20,.95))}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:.04em;margin:0 6px 28px}
+.brand .logo{width:34px;height:34px;border-radius:9px;display:grid;place-items:center;
+  background:rgba(34,211,238,.12);border:1px solid rgba(34,211,238,.4);box-shadow:0 0 18px rgba(34,211,238,.25)}
+.brand small{display:block;font-weight:500;color:var(--muted);letter-spacing:0;font-size:11px}
+.nav a{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 12px;margin:3px 0;border-radius:10px;
+  color:var(--muted);border:1px solid transparent}
+.nav a:hover{color:var(--text);background:var(--panel2);text-decoration:none}
+.nav a.active{color:var(--text);background:rgba(34,211,238,.10);border-color:rgba(34,211,238,.45);box-shadow:0 0 16px rgba(34,211,238,.18)}
+.nav .count{font-size:11px;color:var(--muted);background:var(--panel2);border:1px solid var(--line2);border-radius:20px;padding:0 7px}
+.nav hr{border:0;border-top:1px solid var(--line);margin:14px 6px}
+/* main */
+main{padding:24px 28px 48px;min-width:0}
+.top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:20px}
+.top h1{margin:0;font-size:26px;letter-spacing:.01em}
+.top .meta{color:var(--muted);font-size:12px;margin-top:4px}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:9px 14px;border-radius:10px;border:1px solid var(--line2);color:var(--text);background:var(--panel)}
+.btn:hover{text-decoration:none;border-color:var(--cyan)}
+.btn.primary{background:var(--cyan);color:#04131a;border-color:var(--cyan);font-weight:600;box-shadow:0 0 18px rgba(34,211,238,.35)}
+.grid{display:grid;gap:16px}
+.kpis{grid-template-columns:repeat(4,minmax(0,1fr))}
+.card{background:linear-gradient(180deg,var(--panel),#0a0f19);border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px;min-width:0}
+.card h2{font-size:15px;margin:0 0 12px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.card h2 .sub{font-weight:400;color:var(--muted);font-size:12px}
+.kpi{position:relative;--c:var(--cyan);border-color:color-mix(in srgb,var(--c) 55%,transparent);
+  box-shadow:0 0 0 1px color-mix(in srgb,var(--c) 15%,transparent) inset,0 0 26px color-mix(in srgb,var(--c) 22%,transparent)}
+.kpi .label{color:var(--muted);font-size:13px;padding-right:40px}
+.kpi .value{font-size:34px;font-weight:700;margin-top:4px;letter-spacing:.01em}
+.kpi .value small{font-size:16px;color:var(--muted);font-weight:500}
+.kpi .hint{font-size:12px;color:var(--muted);margin-top:2px}
+.kpi .icon{position:absolute;right:14px;top:14px;width:30px;height:30px;border-radius:8px;display:grid;place-items:center;
+  background:color-mix(in srgb,var(--c) 14%,transparent);border:1px solid color-mix(in srgb,var(--c) 40%,transparent)}
+.kpi .bar{height:6px;border-radius:6px;background:var(--line);margin-top:12px;overflow:hidden}
+.kpi .bar i{display:block;height:100%;background:var(--c);box-shadow:0 0 10px var(--c)}
+.row2{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)}
+.row3{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) minmax(0,1fr);align-items:start}
+.row1{grid-template-columns:1fr}
+section{scroll-margin-top:16px}
+/* pipeline */
+.pipe{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:8px}
+.stage{--c:var(--grey);border:1px solid color-mix(in srgb,var(--c) 60%,transparent);border-radius:12px;padding:10px;
+  background:color-mix(in srgb,var(--c) 10%,transparent);position:relative;min-height:84px}
+.stage.done{--c:var(--green)}.stage.doing{--c:var(--yellow)}.stage.todo{--c:var(--grey)}
+.stage.done,.stage.doing{box-shadow:0 0 16px color-mix(in srgb,var(--c) 22%,transparent)}
+.stage b{display:block;font-size:13px}
+.stage span{display:block;font-size:11px;color:var(--muted);margin-top:4px;line-height:1.4}
+.stage em{position:absolute;right:8px;top:8px;width:8px;height:8px;border-radius:50%;background:var(--c);box-shadow:0 0 8px var(--c)}
+/* charts */
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:12px;color:var(--muted);margin-bottom:8px}
+.legend i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:6px;vertical-align:0}
+svg text{fill:var(--muted);font-size:11px}
+.hbar{display:grid;grid-template-columns:120px 1fr 64px;align-items:center;gap:10px;margin:10px 0;font-size:13px}
+.hbar .track{height:12px;border-radius:8px;background:var(--line);overflow:hidden;display:flex}
+.hbar .track i{display:block;height:100%}
+.hbar .num{color:var(--muted);text-align:right;font-variant-numeric:tabular-nums}
+/* lists & tables */
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{color:var(--muted);font-weight:500;text-align:left;padding:8px 10px;border-bottom:1px solid var(--line2)}
+td{padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+.tablewrap{overflow-x:auto}
+.nowrap{white-space:nowrap}
+.pill{--c:var(--grey);display:inline-block;font-size:12px;padding:2px 9px;border-radius:20px;white-space:nowrap;
+  color:var(--c);background:color-mix(in srgb,var(--c) 14%,transparent);border:1px solid color-mix(in srgb,var(--c) 35%,transparent)}
+.s-confirmed,.s-adopted,.s-done,.s-current{--c:var(--green)}
+.s-pending,.s-proposed,.s-doing,.s-draft{--c:var(--yellow)}
+.s-candidate,.s-todo{--c:var(--grey)}
+.s-superseded{--c:var(--dim)}
+.feed{list-style:none;margin:0;padding:0}
+.feed li{display:grid;grid-template-columns:34px 1fr;gap:10px;padding:9px 0;border-bottom:1px solid var(--line)}
+.feed li:last-child{border-bottom:0}
+.feed .dot{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-size:11px;font-weight:700;
+  background:rgba(167,139,250,.14);border:1px solid rgba(167,139,250,.45);color:var(--purple)}
+.feed .dot.c{background:rgba(34,211,238,.12);border-color:rgba(34,211,238,.45);color:var(--cyan)}
+.feed .t{font-size:13px}
+.feed .d{font-size:11px;color:var(--muted)}
+.team{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.member{border:1px solid var(--line2);border-radius:12px;padding:10px 12px;background:var(--panel2)}
+.member .code{display:inline-block;font-weight:700;font-size:12px;color:var(--cyan);margin-right:6px}
+.member .role{font-weight:600}
+.member .duty{color:var(--muted);font-size:12px;margin-top:4px}
+.member .who{font-size:12px;margin-top:6px;color:var(--orange)}
+.todo-list{list-style:none;padding:0;margin:0}
+.todo-list li{display:grid;grid-template-columns:18px 1fr;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
+.todo-list li:last-child{border-bottom:0}
+.todo-list li::before{content:"";width:14px;height:14px;margin-top:3px;border-radius:4px;border:1.5px solid var(--purple);box-shadow:0 0 8px rgba(167,139,250,.35)}
+/* architecture */
+.arch{display:grid;grid-template-columns:1fr 70px 1fr;gap:0;align-items:stretch}
+.sys{--c:var(--cyan);border:1px solid color-mix(in srgb,var(--c) 50%,transparent);border-radius:12px;padding:12px;
+  background:color-mix(in srgb,var(--c) 6%,transparent);box-shadow:0 0 18px color-mix(in srgb,var(--c) 14%,transparent)}
+.sys.backup{--c:var(--purple)}
+.sys h3{margin:0 0 4px;font-size:14px;color:var(--c)}
+.sys .freq{font-size:12px;color:var(--muted);margin-bottom:10px}
+.mcu{border:1px solid var(--c);border-radius:10px;padding:8px 10px;margin-bottom:8px;font-weight:600;background:var(--panel)}
+.mcu small{display:block;font-weight:400;color:var(--muted);font-size:11px}
+.parts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.part{border:1px solid var(--line2);border-radius:8px;padding:6px 8px;font-size:12px;background:var(--panel2)}
+.part b{display:block;font-size:11px;color:var(--muted);font-weight:500}
+.part.candidate{border-style:dashed}
+.link{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;color:var(--muted);font-size:11px;text-align:center}
+.link .wire{width:100%;height:2px;background:linear-gradient(90deg,var(--cyan),var(--purple));box-shadow:0 0 8px rgba(34,211,238,.5)}
+.ground{display:grid;grid-template-columns:1fr 70px 1fr;margin-top:10px}
+.gs{border:1px dashed var(--line2);border-radius:10px;padding:8px 10px;font-size:12px;color:var(--muted);text-align:center}
+.footer{color:var(--dim);font-size:12px;margin-top:28px;line-height:1.7}
+.empty{color:var(--muted);font-size:13px}
+@media (max-width:1180px){
+  .row3{grid-template-columns:1fr 1fr}.row3>:first-child{grid-column:1/-1}
+  .pipe{grid-template-columns:repeat(5,minmax(0,1fr))}
+}
+@media (max-width:900px){
+  .app{grid-template-columns:1fr}
+  .side{position:static;height:auto;border-right:0;border-bottom:1px solid var(--line);padding:14px 16px}
+  .brand{margin-bottom:10px}
+  .nav{display:flex;flex-wrap:wrap;gap:6px}.nav a{margin:0;padding:6px 10px}.nav hr,.nav .count{display:none}
+  main{padding:18px 16px 40px}
+  .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .row2,.row3{grid-template-columns:1fr}
+  .pipe{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .arch,.ground{grid-template-columns:1fr}.link{padding:8px 0}.link .wire{width:2px;height:24px}
+  .team{grid-template-columns:1fr}
+}
+@media (max-width:480px){.kpi .value{font-size:28px}.hbar{grid-template-columns:90px 1fr 54px}}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side">
+    <div class="brand"><div class="logo" aria-hidden="true">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#22d3ee" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2c3 3 4.5 6.5 4.5 10.5L12 22l-4.5-9.5C7.5 8.5 9 5 12 2z"/><circle cx="12" cy="10" r="2"/></svg>
+    </div><div>2027RTC<small>航電開發</small></div></div>
+    <nav class="nav" id="nav"></nav>
+  </aside>
+  <main>
+    <div class="top">
+      <div><h1>航電開發儀表板</h1><div class="meta" id="meta"></div></div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap" id="actions"></div>
+    </div>
+    <div id="app"></div>
+  </main>
+</div>
+<script>
+const DATA = /*__DASHBOARD_DATA__*/null;
+(function(){
+const app = document.getElementById('app');
+if(!DATA){app.innerHTML='<p class="empty">尚無資料：請以 tools/build_dashboard.py 產生網頁。</p>';return;}
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const blob = p => `https://github.com/${DATA.repo}/blob/main/${p}`;
+const count = (arr, f) => arr.filter(f).length;
+const pct = (a, b) => b ? Math.round(a / b * 100) : 0;
+const LABEL = {confirmed:'團隊已確認', pending:'待團隊確認', proposed:'提案中', superseded:'已取代',
+  adopted:'採用', candidate:'候選', done:'完成', doing:'進行中', todo:'未開始', draft:'草案', current:'現行'};
+const COLOR = {adopted:'var(--green)', proposed:'var(--yellow)', candidate:'var(--grey)', confirmed:'var(--green)', pending:'var(--yellow)'};
+const pill = (state, text) => `<span class="pill s-${esc(state)}">${esc(text || LABEL[state] || state)}</span>`;
+
+const dec = DATA.decisions, comps = DATA.components.filter(c => c.state !== 'superseded'),
+      ifs = DATA.interfaces, open = DATA.open_items, team = DATA.team, act = DATA.activity;
+const decOk = count(dec, d => d.state === 'confirmed');
+const adopted = count(comps, c => c.state === 'adopted');
+const ifDone = count(ifs, i => i.state !== 'draft');
+
+document.getElementById('meta').innerHTML =
+  `資料產生於 ${esc(DATA.generated)}，來源 commit <a href="https://github.com/${esc(DATA.repo)}/commit/${esc(DATA.source_commit)}">${esc(DATA.source_commit)}</a>`;
+document.getElementById('actions').innerHTML =
+  `<a class="btn" href="${blob('docs/README.md')}">文件索引</a><a class="btn primary" href="https://github.com/${esc(DATA.repo)}">GitHub Repo</a>`;
+
+const sections = [['overview','總覽'],['arch','系統架構'],['components','元件選型',comps.length],['interfaces','介面',ifs.length],
+  ['team','分工',team.length],['open','待確認',open.length],['activity','最近活動']];
+document.getElementById('nav').innerHTML = sections.map(([id,name,n],i) =>
+  (i===5?'<hr>':'') + `<a href="#${id}" data-id="${id}"${i===0?' class="active"':''}><span>${name}</span>${n!=null?`<span class="count">${n}</span>`:''}</a>`).join('');
+
+const icon = d => `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+const kpi = (c, label, value, total, hint, ico) => `<div class="card kpi" style="--c:var(--${c})">
+  <div class="icon" style="color:var(--${c})">${icon(ico)}</div><div class="label">${label}</div>
+  <div class="value">${value}${total!=null?` <small>／${total}</small>`:''}</div><div class="hint">${hint}</div>
+  ${total!=null?`<div class="bar"><i style="width:${pct(value,total)}%"></i></div>`:''}</div>`;
+
+/* stacked group chart (SVG) */
+function groupChart(){
+  const groups = [['main','主系統'],['backup','備援系統'],['shared','主備共用']], keys = ['adopted','proposed','candidate'];
+  const W=360,H=210,pad=34,bw=26,gap=8; const maxv = Math.max(1,...groups.map(([g])=>count(comps,c=>c.group===g)));
+  const top = Math.ceil(maxv/2)*2; const y = v => H-pad - v/top*(H-pad-16);
+  let s=`<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="各系統元件選型狀態">`;
+  for(let v=0; v<=top; v+=2) s+=`<line x1="${pad}" x2="${W-8}" y1="${y(v)}" y2="${y(v)}" stroke="#1c2638"/><text x="${pad-8}" y="${y(v)+4}" text-anchor="end">${v}</text>`;
+  const slot=(W-pad-8)/groups.length;
+  groups.forEach(([g,name],gi)=>{
+    const x0=pad+slot*gi+(slot-(bw*3+gap*2))/2;
+    keys.forEach((k,ki)=>{const v=count(comps,c=>c.group===g&&c.state===k); const x=x0+ki*(bw+gap);
+      if(v) s+=`<rect x="${x}" y="${y(v)}" width="${bw}" height="${y(0)-y(v)}" rx="4" fill="${COLOR[k]}" style="filter:drop-shadow(0 0 6px ${COLOR[k]})"><title>${name} ${LABEL[k]} ${v}</title></rect><text x="${x+bw/2}" y="${y(v)-5}" text-anchor="middle" style="fill:#e6edf7">${v}</text>`;});
+    s+=`<text x="${pad+slot*gi+slot/2}" y="${H-12}" text-anchor="middle">${name}</text>`;
+  });
+  return s+'</svg>';
+}
+const hbar = (name, parts, total) => `<div class="hbar"><span>${name}</span><div class="track">${parts.map(([v,c])=>v?`<i style="width:${pct(v,total)}%;background:${c};box-shadow:0 0 8px ${c}"></i>`:'').join('')}</div><span class="num">${parts[0][0]}／${total}</span></div>`;
+
+const part = c => `<div class="part ${c.state==='candidate'?'candidate':''}"><b>${esc(c.item)}</b>${esc(c.choice.replace(/（.*?）/g,''))}${c.state!=='adopted'?` ${pill(c.state)}`:''}</div>`;
+const sys = (g, title, freq) => { const cs = comps.filter(c=>c.group===g), mcu = cs.find(c=>c.item==='MCU');
+  return `<div class="sys ${g==='backup'?'backup':''}"><h3>${title}</h3><div class="freq">${freq}</div>
+  ${mcu?`<div class="mcu">${esc(mcu.choice)}<small>MCU</small></div>`:''}<div class="parts">${cs.filter(c=>c!==mcu).map(part).join('')}</div></div>`; };
+const shared = DATA.components.filter(c=>c.group==='shared');
+const link = shared.find(c=>c.item.includes('互報'));
+
+const compRows = ['main','backup','shared'].flatMap(g => comps.filter(c=>c.group===g).map(c =>
+  `<tr><td class="nowrap">${{main:'主系統',backup:'備援',shared:'共用'}[g]}</td><td class="nowrap">${esc(c.item)}</td><td>${esc(c.choice)}</td><td>${pill(c.state)}</td><td>${esc(c.basis)}</td></tr>`)).join('');
+
+app.innerHTML = `
+<section id="overview" class="grid" style="gap:16px">
+  <div class="grid kpis">
+    ${kpi('cyan','設計決策（團隊已確認）',decOk,dec.length,`${dec.length-decOk} 項待團隊確認`,'<path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>')}
+    ${kpi('green','元件選型（採用）',adopted,comps.length,`提案中 ${count(comps,c=>c.state==='proposed')}、候選 ${count(comps,c=>c.state==='candidate')}`,'<rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M9 2v2M15 2v2M9 20v2M15 20v2M2 9h2M2 15h2M20 9h2M20 15h2"/>')}
+    ${kpi('orange','介面規格（已定案）',ifDone,ifs.length,`${ifs.length-ifDone} 筆草案，負責人待指定 ${count(ifs,i=>i.owner.includes('待'))}`,'<path d="M8 3v4M16 3v4M3 8h18M5 8v11a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8"/>')}
+    ${kpi('purple','待確認事項',open.length,null,'取自系統架構的待確認清單','<circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/>')}
+  </div>
+  <div class="card"><h2>開發階段 <span class="sub">由各文件與目錄狀態自動判斷</span></h2>
+    <div class="legend"><span><i style="background:var(--green)"></i>完成</span><span><i style="background:var(--yellow)"></i>進行中或草案</span><span><i style="background:var(--grey)"></i>未開始</span></div>
+    <div class="pipe">${DATA.phases.map(p=>`<div class="stage ${p.state}"><em></em><b>${esc(p.name)}</b><span>${esc(p.note)}</span></div>`).join('')}</div>
+  </div>
+  <div class="grid row3">
+    <div class="card"><h2>元件選型狀態 <span class="sub">不含已取代</span></h2>
+      <div class="legend"><span><i style="background:var(--green)"></i>採用</span><span><i style="background:var(--yellow)"></i>提案中</span><span><i style="background:var(--grey)"></i>候選</span></div>
+      ${groupChart()}</div>
+    <div class="card"><h2>設計決策</h2>
+      ${hbar('團隊已確認',[[decOk,'var(--green)']],dec.length)}
+      ${hbar('待團隊確認',[[count(dec,d=>d.state==='pending'),'var(--yellow)']],dec.length)}
+      <table style="margin-top:8px"><tbody>${dec.map(d=>`<tr><td style="white-space:nowrap"><a href="${blob('docs/decisions.md')}">${esc(d.id)}</a></td><td>${esc(d.title)}</td><td>${pill(d.state)}</td></tr>`).join('')}</tbody></table>
+    </div>
+    <div class="card" id="activity"><h2>最近活動 <span class="sub">main 分支</span></h2>
+      ${act.length?`<ul class="feed">${act.map(a=>`<li><div class="dot ${a.pr?'':'c'}">${a.pr?'#'+a.pr:'C'}</div><div><div class="t">${a.pr?`<a href="https://github.com/${esc(DATA.repo)}/pull/${a.pr}">${esc(a.title)}</a>`:esc(a.title)}</div><div class="d">${esc(a.date)} · ${esc(a.sha)}</div></div></li>`).join('')}</ul>`:'<p class="empty">沒有可讀取的 git 紀錄。</p>'}
+    </div>
+  </div>
+</section>
+
+<section id="arch" class="card" style="margin-top:16px"><h2>系統架構 <span class="sub">由元件選型總表產生；虛線框為候選</span></h2>
+  <div class="arch">
+    ${sys('main','主系統','923 MHz 遙測 · 飛行判斷、減速傘與主傘點火、完整記錄')}
+    <div class="link"><div>${esc(link?'COMM-001':'')}</div><div class="wire"></div><div>心跳與摘要</div></div>
+    ${sys('backup','備援系統','433 MHz 遙測 · 獨立判斷、減速傘與主傘點火、位置回報')}
+  </div>
+  <div class="ground"><div class="gs">地面接收端 923 MHz</div><div></div><div class="gs">地面接收端 433 MHz</div></div>
+  <div class="parts" style="margin-top:12px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr))">${shared.filter(c=>c!==link).map(part).join('')}</div>
+</section>
+
+<div class="grid row2" style="margin-top:16px">
+  <section id="components" class="card"><h2>元件選型 <span class="sub"><a href="${blob('docs/component_selection.md')}">完整總表</a></span></h2>
+    <div class="tablewrap"><table><thead><tr><th>系統</th><th>項目</th><th>選擇</th><th>狀態</th><th>依據</th></tr></thead><tbody>${compRows}</tbody></table></div></section>
+  <section id="team" class="card"><h2>分工 <span class="sub"><a href="${blob('docs/team.md')}">docs/team.md</a></span></h2>
+    ${team.length?`<div class="team">${team.map(t=>`<div class="member"><span class="code">${esc(t.code)}</span><span class="role">${esc(t.role)}</span><div class="duty">${esc(t.duty)}</div><div class="who">${esc(t.member)}</div></div>`).join('')}</div>`:'<p class="empty">尚未建立分工表。</p>'}</section>
+</div>
+
+<div class="grid row2" style="margin-top:16px">
+  <section id="interfaces" class="card"><h2>介面規格 <span class="sub"><a href="${blob('docs/interfaces.md')}">interfaces.md</a></span></h2>
+    <div class="tablewrap"><table><thead><tr><th>介面</th><th>提供方 → 使用方</th><th>內容</th><th>狀態</th><th>負責人</th></tr></thead>
+    <tbody>${ifs.map(i=>`<tr><td style="white-space:nowrap">${esc(i.id)}</td><td>${esc(i.parties)}</td><td>${esc(i.summary)}</td><td>${pill(i.state)}</td><td>${esc(i.owner)}</td></tr>`).join('')}</tbody></table></div>
+    <h2 style="margin-top:18px">目錄實作狀態</h2>
+    <table><tbody>${DATA.subsystems.map(s=>`<tr><td><a href="${blob(s.path)}">${esc(s.label)}</a></td><td>${esc(s.status)}</td><td>${pill(s.state)}</td></tr>`).join('')}</tbody></table></section>
+  <section id="open" class="card"><h2>待確認事項 <span class="sub"><a href="${blob('docs/architecture.md')}">architecture.md</a></span></h2>
+    <ul class="todo-list">${open.map(o=>`<li><span>${esc(o)}</span></li>`).join('')}</ul></section>
+</div>
+
+<p class="footer">本頁由 tools/build_dashboard.py 依 main 上的文件與 git 紀錄自動產生，請修改來源文件，不要直接改本頁。
+「完成」「採用」只代表文件或設計的狀態，不代表硬體、韌體、整機或飛行驗證完成。</p>`;
+
+/* nav highlight */
+const links=[...document.querySelectorAll('.nav a')];
+const obs=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){links.forEach(l=>l.classList.toggle('active',l.dataset.id===e.target.id));}}),{rootMargin:'-20% 0px -70% 0px'});
+sections.forEach(([id])=>{const el=document.getElementById(id); if(el) obs.observe(el);});
+})();
+</script>
+</body>
+</html>
