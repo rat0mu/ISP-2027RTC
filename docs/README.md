@@ -22,6 +22,7 @@
 | [介面規格](interfaces.md) | 電氣、通訊、資料與機構介面；目前為草案 |
 | [設計決策](decisions.md) | 重大選擇的理由、代價與影響 |
 | [元件選型總表](component_selection.md) | 主備系統 MCU、感測器、GNSS 與無線電目前的選擇；隨時更新 |
+| [鼻錐天線佈局規劃](rf_antenna_layout.md) | avbay v1.8 的 GNSS 與遙測天線佈局、規格審查意見與驗證項目；草案，CAD 已產生 v1.8 |
 
 ## 規則與檢查
 
