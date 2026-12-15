@@ -247,7 +247,8 @@ app.innerHTML = `
     <div class="card"><h2>設計決策</h2>
       ${hbar('團隊已確認',[[decOk,'var(--green)']],dec.length)}
       ${hbar('待團隊確認',[[count(dec,d=>d.state==='pending'),'var(--yellow)']],dec.length)}
-      <table style="margin-top:8px"><tbody>${dec.map(d=>`<tr><td style="white-space:nowrap"><a href="${blob('docs/decisions.md')}">${esc(d.id)}</a></td><td>${esc(d.title)}</td><td>${pill(d.state)}</td></tr>`).join('')}</tbody></table>
+      ${count(dec,d=>d.state==='proposed')?hbar('提案中',[[count(dec,d=>d.state==='proposed'),'var(--grey)']],dec.length):''}
+      <table style="margin-top:8px"><tbody>${dec.map(d=>`<tr><td style="white-space:nowrap"><a href="${blob('docs/decisions.md')}">${esc(d.id)}</a></td><td>${esc(d.title)}</td><td>${pill(d.state==='proposed'?'candidate':d.state, LABEL[d.state])}</td></tr>`).join('')}</tbody></table>
     </div>
     <div class="card" id="activity"><h2>最近活動 <span class="sub">main 分支</span></h2>
       ${act.length?`<ul class="feed">${act.map(a=>`<li><div class="dot ${a.pr?'':'c'}">${a.pr?'#'+a.pr:'C'}</div><div><div class="t">${a.pr?`<a href="https://github.com/${esc(DATA.repo)}/pull/${a.pr}">${esc(a.title)}</a>`:esc(a.title)}</div><div class="d">${esc(a.date)} · ${esc(a.sha)}</div></div></li>`).join('')}</ul>`:'<p class="empty">沒有可讀取的 git 紀錄。</p>'}
