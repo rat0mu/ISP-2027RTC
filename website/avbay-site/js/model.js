@@ -1,5 +1,5 @@
 // 台灣盃 2027RTC 航電艙（avbay）Three.js 模型。
-// 尺寸取自 mechanical/cad/README.md（avbay v0.12）；PCB 與高度計依 DEC-004／DEC-006 更新：
+// 尺寸取自 mechanical/cad/README.md（avbay v0.12）；PCB 與高度計依最新文件更新：
 //   · 商用高度計、電池盒、擋板與開關已取消 → 不建模
 //   · PCB 為 4 層（1 備援、2 電源、3 主系統、4 通訊）→ 螺桿、螺帽與接頭數量隨之調整
 // 座標：CAD 座標（mm），+Z 指向鼻錐尖端，+X 為脊柱／PCB 開口側，原點在艙壁板底面中心。
@@ -341,7 +341,7 @@ export function buildAvbay() {
     part('tray', '中央脊柱 · 電池槽', g, { focus: [-1.5, 0, 80], radius: 90, accent: '#8fa3bd' });
   }
 
-  /* ---------- 電池：下層一對給備援、上層一對給主系統（DEC-007） ---------- */
+  /* ---------- 電池：主備各一對（分配待確認） ---------- */
   const cellPair = (id, name, z0, accent) => {
     const g = new THREE.Group();
     for (const x of P.cell.x) {

@@ -198,7 +198,7 @@ PARAMS = {
     # 920 MHz telemetry uses the two radial recovery helicals below (RF switch).
     "ant_side": {"pos": (-2.0, -45.0), "dia": 6.0, "len": 71.0,  # v1.8: tip >= 25 above the bay floor
                  "mount": {"z": (206.0, 214.0), "half_x": 5.0, "out": 10.0, "hole": 6.5}},  # bracket on the -Y face; SMA and whip hang below it
-    # 433 MHz short helical (backup telemetry, DEC-001) across the +Y face, perpendicular to the
+    # 433 MHz short helical (backup telemetry) across the +Y face, perpendicular to the
     # axis, as low as the face allows (far from the GNSS antennas): printed block (x span, z span,
     # from the face out to block_y) with the SMA jack on its +X face; antenna along +X on the line
     # (axis_y, z); cable hole along X into the block, then along Y through the +Y wall. Sizes estimated.

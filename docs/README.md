@@ -8,8 +8,7 @@
 | --- | --- |
 | [協作規範](../CONTRIBUTING.md) | 任務、分支、提交、PR、分工、工程規則、驗證與版本 |
 | [Git 操作指南](git_guide.md) | 新成員初始化、每日指令、完整範例與常見問題 |
-| [系統架構與元件選型](architecture.md) | 系統組成、元件選型、機構配置摘要、開發階段、待確認事項 |
-| [設計決策](decisions.md) | DEC-001 起各項重大選擇的理由、代價與影響 |
+| [系統架構與元件選型](architecture.md) | 設計原則、系統組成、元件選型、機構配置摘要、開發階段、待確認與待決事項 |
 | [介面規格](interfaces.md) | 機構、射頻與通訊介面（MECH、RF、COMM） |
 | [鼻錐天線佈局](rf_antenna_layout.md) | C1 天線配置、待決事項、電氣要求與射頻驗證項目 |
 | [CAD 說明](../mechanical/cad/README.md) | 航電艙模型各版本的尺寸、干涉檢查與限制 |
@@ -23,8 +22,7 @@
 
 | 主題 | 唯一來源 | 其他地方的寫法 |
 | --- | --- | --- |
-| 決策的理由、代價與狀態 | decisions.md | 寫「依 DEC-00X」並連結 |
-| 元件選擇與選型狀態、PCB 各層用途、開發階段 | architecture.md | 根目錄 README 只放進度數字 |
+| 設計選擇與理由、元件選型狀態、PCB 各層用途、開發階段、待決事項 | architecture.md | 根目錄 README 只放進度數字 |
 | 介面（PCB 外形與孔位、遙測頻率、互報序列線） | interfaces.md | 寫介面編號並連結 |
 | 天線位置、天線電氣要求、射頻驗證 | rf_antenna_layout.md | 寫「見 C1 配置」並連結 |
 | CAD 版號、尺寸、間隙、干涉檢查 | mechanical/cad/README.md | 只寫現行版號並連結 |
@@ -39,8 +37,7 @@
 
 | 改了 | 要一起檢查 | 原因 |
 | --- | --- | --- |
-| `docs/decisions.md` | `docs/architecture.md`、`README.md` | 決策的結論與元件狀態寫在 architecture.md；決策數量與狀態統計在根目錄 README |
-| `docs/architecture.md` | `docs/decisions.md`、`README.md`、`website/avbay-site/js/data.js` | 選型改變要有對應決策；進度數字；展示網站的文字 |
+| `docs/architecture.md` | `README.md`、`docs/interfaces.md`、`website/avbay-site/js/data.js` | 進度數字；選型改變可能影響介面；展示網站的文字 |
 | `docs/interfaces.md` | `docs/architecture.md`、`README.md` | 介面清單與待確認事項；介面數量 |
 | `docs/rf_antenna_layout.md` | `docs/interfaces.md`、`mechanical/cad/README.md` | RF-001／RF-002 的天線引用；CAD 的天線佔位 |
 | `mechanical/cad/` | `mechanical/cad/README.md`、`mechanical/README.md`、`docs/architecture.md` | CAD 版號、PCB 片數與機構摘要 |

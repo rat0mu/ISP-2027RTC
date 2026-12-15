@@ -62,7 +62,7 @@ function statusTab() {
   return `<h3>驗證狀態</h3>${bullets(LIMITS)}
   <div class="callout">此網站是概念展示：通過文件檢查、能在瀏覽器顯示，並不代表硬體、韌體或飛行就緒。</div>
   <h3>文件來源</h3>
-  <div class="docs wrap">${['docs/architecture.md', 'docs/decisions.md（DEC-001–007）', 'docs/interfaces.md（MECH-001、RF-001／002、COMM-001）', 'mechanical/cad/README.md'].map((d) => `<code>${esc(d)}</code>`).join('')}</div>`;
+  <div class="docs wrap">${['docs/architecture.md', 'docs/interfaces.md（MECH-001、RF-001／002、COMM-001）', 'mechanical/cad/README.md'].map((d) => `<code>${esc(d)}</code>`).join('')}</div>`;
 }
 
 export const TABS = { overview, stack: stackTab, antenna: antennaTab, specs: specsTab, status: statusTab };

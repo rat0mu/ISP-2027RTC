@@ -1,8 +1,7 @@
 #!/usr/bin/env python3
 """Build the project dashboard from repository documents and git history.
 
-Reads docs/decisions.md, docs/architecture.md (component tables and open
-items), docs/interfaces.md, CONTRIBUTING.md (team table), subsystem README
+Reads docs/architecture.md (component tables and open items), docs/interfaces.md, CONTRIBUTING.md (team table), subsystem README
 status lines and recent
 git history, then writes a static site (index.html and data.json).
 No third-party packages and no network access are needed.
@@ -74,27 +73,6 @@ def plain(text: str) -> str:
     """Strip markdown links and code marks for display."""
     text = re.sub(r"\[([^\]]+)\]\([^)]*\)", r"\1", text)
     return text.replace("`", "").strip()
-
-
-def parse_decisions() -> list[dict]:
-    items = []
-    for title, body in sections(read("docs/decisions.md")).items():
-        m = re.match(r"(DEC-\d{3})\s+(.*)", title)
-        if not m:
-            continue
-        status_line = next((l for l in body.splitlines() if l.startswith("- 狀態：")), "")
-        status = status_line.removeprefix("- 狀態：").strip()
-        if "被取代" in status:
-            state = "superseded"
-        elif "採用" in status and "團隊確認" in status and "待" not in status:
-            state = "confirmed"
-        elif "採用" in status:
-            state = "pending"
-        else:
-            state = "proposed"
-        items.append({"id": m.group(1), "title": plain(m.group(2)),
-                      "status": plain(status), "state": state})
-    return items
 
 
 COMPONENT_STATES = {"採用": "adopted", "提案中": "proposed", "候選": "candidate", "已取代": "superseded"}
@@ -193,17 +171,17 @@ def recent_activity(limit: int) -> list[dict]:
     return items
 
 
-def phases(decisions, components, interfaces, subsystems, open_items) -> list[dict]:
+def phases(components, interfaces, subsystems, open_items) -> list[dict]:
     sub = {s["key"]: s for s in subsystems}
     active = [c for c in components if c["state"] != "superseded"]
-    confirmed = sum(d["state"] == "confirmed" for d in decisions)
+    adopted = sum(c["state"] == "adopted" for c in active)
     candidates = sum(c["state"] == "candidate" for c in active)
 
     def by_sub(key):
         return sub[key]["state"], sub[key]["status"]
 
     rules_open = [o for o in open_items if re.search(r"規則|模擬", o)]
-    arch_state = "done" if decisions and confirmed == len(decisions) and candidates == 0 else "doing"
+    arch_state = "done" if active and adopted == len(active) else "doing"
     drafts = sum(i["state"] == "draft" for i in interfaces)
     if_state = "todo" if not interfaces else ("doing" if drafts else "done")
     fw_state, fw_note = by_sub("firmware")
@@ -211,7 +189,7 @@ def phases(decisions, components, interfaces, subsystems, open_items) -> list[di
         {"name": "需求與規則", "state": "doing" if rules_open else "done",
          "note": f"{len(rules_open)} 項待確認" if rules_open else "已確認"},
         {"name": "架構與選型", "state": arch_state,
-         "note": f"決策 {confirmed}／{len(decisions)} 已確認，候選 {candidates} 項"},
+         "note": f"採用 {adopted}／{len(active)}，候選 {candidates} 項"},
         {"name": "介面定義", "state": if_state, "note": f"{len(interfaces)} 筆，草案 {drafts}"},
         {"name": "機構", "state": by_sub("mechanical")[0], "note": by_sub("mechanical")[1]},
         {"name": "原型驗證", "state": fw_state, "note": "依韌體目錄狀態" if fw_state == "todo" else fw_note},
@@ -223,7 +201,6 @@ def phases(decisions, components, interfaces, subsystems, open_items) -> list[di
 
 
 def build_data(activity_limit: int) -> dict:
-    decisions = parse_decisions()
     components = parse_components()
     interfaces = parse_interfaces()
     open_items = parse_open_items()
@@ -234,13 +211,12 @@ def build_data(activity_limit: int) -> dict:
         "repo": repo,
         "source_commit": subprocess.run(["git", "rev-parse", "--short", "HEAD"], cwd=ROOT,
                                         capture_output=True, text=True).stdout.strip(),
-        "decisions": decisions,
         "components": components,
         "interfaces": interfaces,
         "open_items": open_items,
         "team": parse_team(),
         "subsystems": subsystems,
-        "phases": phases(decisions, components, interfaces, subsystems, open_items),
+        "phases": phases(components, interfaces, subsystems, open_items),
         "activity": recent_activity(activity_limit),
     }
 
@@ -253,7 +229,7 @@ def main() -> int:
     args = parser.parse_args()
 
     data = build_data(args.activity)
-    missing = [k for k in ("decisions", "components", "interfaces") if not data[k]]
+    missing = [k for k in ("components", "interfaces") if not data[k]]
     if missing:
         print(f"[FAIL] no data parsed from: {', '.join(missing)}", file=sys.stderr)
         return 1
@@ -266,7 +242,7 @@ def main() -> int:
     args.out.mkdir(parents=True, exist_ok=True)
     (args.out / "index.html").write_text(template.replace(PLACEHOLDER, payload), encoding="utf-8")
     (args.out / "data.json").write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
-    print(f"[OK] {len(data['decisions'])} decisions, {len(data['components'])} components, "
+    print(f"[OK] {len(data['components'])} components, "
           f"{len(data['interfaces'])} interfaces, {len(data['activity'])} commits -> {args.out}")
     return 0
 

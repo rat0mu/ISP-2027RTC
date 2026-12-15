@@ -45,7 +45,6 @@ build_dashboard.py 讀取以下來源，產生深色風格的單頁網站（inde
 
 | 儀表板內容 | 來源 |
 | --- | --- |
-| 設計決策與狀態 | docs/decisions.md 各 `## DEC-` 段落的「狀態」行 |
 | 元件選型、系統架構圖 | docs/architecture.md「元件選型」下各 `###` 小節表格的「項目」「選擇」「狀態」「依據」欄 |
 | 介面規格 | docs/interfaces.md 表格中編號為 `XXX-000` 格式的列 |
 | 待確認事項 | docs/architecture.md 的「待確認」清單 |

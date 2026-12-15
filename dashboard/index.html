@@ -178,9 +178,9 @@ const LABEL = {confirmed:'團隊已確認', pending:'待團隊確認', proposed:
 const COLOR = {adopted:'var(--green)', proposed:'var(--yellow)', candidate:'var(--grey)', confirmed:'var(--green)', pending:'var(--yellow)'};
 const pill = (state, text) => `<span class="pill s-${esc(state)}">${esc(text || LABEL[state] || state)}</span>`;
 
-const dec = DATA.decisions, comps = DATA.components.filter(c => c.state !== 'superseded'),
+const comps = DATA.components.filter(c => c.state !== 'superseded'),
       ifs = DATA.interfaces, open = DATA.open_items, team = DATA.team, act = DATA.activity;
-const decOk = count(dec, d => d.state === 'confirmed');
+const teamOk = count(team, t => t.member && !t.member.includes('待'));
 const adopted = count(comps, c => c.state === 'adopted');
 const ifDone = count(ifs, i => i.state !== 'draft');
 
@@ -231,7 +231,7 @@ const compRows = ['main','backup','shared'].flatMap(g => comps.filter(c=>c.group
 app.innerHTML = `
 <section id="overview" class="grid" style="gap:16px">
   <div class="grid kpis">
-    ${kpi('cyan','設計決策（團隊已確認）',decOk,dec.length,`${dec.length-decOk} 項待團隊確認`,'<path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>')}
+    ${kpi('cyan','分工（已指定成員）',teamOk,team.length,`${team.length-teamOk} 個角色待指定`,'<circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0"/><path d="M17 11l2 2 4-4"/>')}
     ${kpi('green','元件選型（採用）',adopted,comps.length,`提案中 ${count(comps,c=>c.state==='proposed')}、候選 ${count(comps,c=>c.state==='candidate')}`,'<rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M9 2v2M15 2v2M9 20v2M15 20v2M2 9h2M2 15h2M20 9h2M20 15h2"/>')}
     ${kpi('orange','介面規格（已定案）',ifDone,ifs.length,`${ifs.length-ifDone} 筆草案，負責人待指定 ${count(ifs,i=>i.owner.includes('待'))}`,'<path d="M8 3v4M16 3v4M3 8h18M5 8v11a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8"/>')}
     ${kpi('purple','待確認事項',open.length,null,'取自系統架構的待確認清單','<circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/>')}
@@ -244,11 +244,10 @@ app.innerHTML = `
     <div class="card"><h2>元件選型狀態 <span class="sub">不含已取代</span></h2>
       <div class="legend"><span><i style="background:var(--green)"></i>採用</span><span><i style="background:var(--yellow)"></i>提案中</span><span><i style="background:var(--grey)"></i>候選</span></div>
       ${groupChart()}</div>
-    <div class="card"><h2>設計決策</h2>
-      ${hbar('團隊已確認',[[decOk,'var(--green)']],dec.length)}
-      ${hbar('待團隊確認',[[count(dec,d=>d.state==='pending'),'var(--yellow)']],dec.length)}
-      ${count(dec,d=>d.state==='proposed')?hbar('提案中',[[count(dec,d=>d.state==='proposed'),'var(--grey)']],dec.length):''}
-      <table style="margin-top:8px"><tbody>${dec.map(d=>`<tr><td style="white-space:nowrap"><a href="${blob('docs/decisions.md')}">${esc(d.id)}</a></td><td>${esc(d.title)}</td><td>${pill(d.state==='proposed'?'candidate':d.state, LABEL[d.state])}</td></tr>`).join('')}</tbody></table>
+    <div class="card"><h2>元件選型進度 <span class="sub">不含已取代</span></h2>
+      ${hbar('採用',[[adopted,'var(--green)']],comps.length)}
+      ${hbar('提案中',[[count(comps,c=>c.state==='proposed'),'var(--yellow)']],comps.length)}
+      ${hbar('候選',[[count(comps,c=>c.state==='candidate'),'var(--grey)']],comps.length)}
     </div>
     <div class="card" id="activity"><h2>最近活動 <span class="sub">main 分支</span></h2>
       ${act.length?`<ul class="feed">${act.map(a=>`<li><div class="dot ${a.pr?'':'c'}">${a.pr?'#'+a.pr:'C'}</div><div><div class="t">${a.pr?`<a href="https://github.com/${esc(DATA.repo)}/pull/${a.pr}">${esc(a.title)}</a>`:esc(a.title)}</div><div class="d">${esc(a.date)} · ${esc(a.sha)}</div></div></li>`).join('')}</ul>`:'<p class="empty">沒有可讀取的 git 紀錄。</p>'}
