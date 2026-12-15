@@ -1,4 +1,4 @@
-// 網站上顯示的所有說明文字。來源：docs/architecture.md、docs/decisions.md、
+// 網站上顯示的所有說明文字。來源：docs/architecture.md、
 // docs/interfaces.md、mechanical/cad/README.md。尺寸單位 mm；站位 z 為航電艙自己的座標（原點在艙壁板底面）。
 // 凡 repo 沒有定案的內容一律標「未定案／待確認」，不在這裡補數字。
 
@@ -6,7 +6,7 @@ export const META = {
   title: '2027RTC 航電艙',
   version: 'avbay v0.12 概念模型',
   status: '概念模型 · 未經團隊審查 · 尺寸未定案',
-  basis: '尺寸取自 CAD v0.12，並依 DEC-004（取消商用高度計）與 DEC-006（PCB 改為四層）更新；CAD 檔本身尚未同步。',
+  basis: '尺寸取自 CAD v0.12，並依取消商用高度計與 PCB 改為四層更新；CAD 檔本身尚未同步。',
 };
 
 export const STATS = [
@@ -59,7 +59,7 @@ export const INFO = {
     summary: '4 支 M3 貫穿螺桿穿過每片 PCB 的孔，板與板之間以 11.81 mm 的間隔柱隔開，頂端以螺帽壓緊。電路板不鎖在列印件上。',
     specs: [['螺桿', 'M3，4 支，節圓 Ø98（45°／135°／225°／315°）'], ['孔徑', '3.2 mm'], ['底部間隔柱', '10 mm（z 6–16）'], ['板間間隔柱', '11.81 mm，訂做（等於接頭插合高度）']],
     bullets: ['原 v0.12 為 5 片 PCB；改為四層後螺桿可縮短（本模型依四層縮短，為示意）。', '板間淨高只有 11.81，元件高度與工具空間需試裝確認。'],
-    docs: ['mechanical/cad/README.md', 'docs/decisions.md（DEC-005、DEC-006）'],
+    docs: ['mechanical/cad/README.md', 'docs/architecture.md（機構配置）'],
   },
   tray: {
     tag: '列印件 · PETG', status: '概念',
@@ -69,18 +69,18 @@ export const INFO = {
     docs: ['mechanical/cad/README.md（關鍵尺寸）'],
   },
   cellsB: {
-    tag: '電源 · DEC-007', status: '提案中，串並聯未定',
+    tag: '電源', status: '提案中，串並聯未定',
     summary: '下層一對 18650 供備援系統使用。兩顆沿 X 前後排列、點焊成一體，整組從 +X 開口抽出。',
     specs: [['電池', '18650 × 2（Ø18.5 × 65）'], ['站位 z', '12 至 77'], ['組態', '2S 或 1S2P 尚未決定'], ['供電對象', '備援系統（L1）與其點火通道']],
     bullets: ['更換下層電池要先拆側蓋；兩顆前後排列，裡面那顆被外面那顆擋住，所以只能整組更換。', '保護電路的過電流門檻須高於點火電流，需實測。'],
-    docs: ['docs/decisions.md（DEC-007）'],
+    docs: ['docs/architecture.md（主備共用）'],
   },
   cellsM: {
-    tag: '電源 · DEC-007', status: '提案中，串並聯未定',
+    tag: '電源', status: '提案中，串並聯未定',
     summary: '上層一對 18650 供主系統使用，位於設備艙下段內，同樣整組從 +X 開口抽出。',
     specs: [['電池', '18650 × 2（Ø18.5 × 65）'], ['站位 z', '85 至 150'], ['組態', '2S 或 1S2P 尚未決定'], ['供電對象', '主系統（L3）與其點火通道']],
     bullets: ['每層電池的軸向空間為 70（電池 65、下方 2、上方 3）；帶保護板或加鎳片後是否放得下，要以實際電芯確認。'],
-    docs: ['docs/decisions.md（DEC-007）'],
+    docs: ['docs/architecture.md（主備共用）'],
   },
   cover: {
     tag: '列印件 · 螺絲鎖固', status: '概念',
@@ -156,11 +156,11 @@ export const ANTENNAS = [
 /** PCB 層詳細資料（內部結構視圖用） */
 export const LAYERS = {
   l1: {
-    tag: 'PCB L1 · 備援', color: '#ffa94d', status: '採用（DEC-001／002／003）；無線電與記錄方式為候選',
+    tag: 'PCB L1 · 備援', color: '#ffa94d', status: '採用；無線電與記錄方式為候選',
     zStart: 16,
     summary: '備援系統：獨立判斷飛行狀態、點火、回報位置與記錄。各自持有 MCU、感測器、無線電與電池，單點故障不會讓主備同時失效。',
     parts: [['MCU', 'STM32L476RGT6（低功耗系列）'], ['氣壓計', 'Bosch BMP390'], ['IMU', 'ST LSM6DSO32（±32 g）'], ['GNSS', 'Quectel L76K'], ['無線電', 'Ebyte E22-400M22S（SX1268，候選）'], ['記錄', 'SPI NOR Flash（候選）'], ['點火', '2 通道（減速傘、主傘），各接一顆點火頭']],
-    link: ['電池', '下層一對 18650（DEC-007）'], rf: '433 MHz；同軸線拉到頂面天線', conn: '−Y 臂 2×10 接頭（備援）',
+    link: ['電池', '一對 18650（分配待確認）'], rf: '433 MHz；同軸線拉到頂面天線', conn: '−Y 臂 2×10 接頭（備援）',
   },
   l2: {
     tag: 'PCB L2 · 電源', color: '#ff5c7a', status: '概念，未定案',
@@ -170,16 +170,16 @@ export const LAYERS = {
     link: ['電池', '4 顆 18650：下層給備援、上層給主系統；2S 或 1S2P 未定'], rf: '—', conn: '兩臂接頭都會經過本層（腳位與電源分配待確認）',
   },
   l3: {
-    tag: 'PCB L3 · 主系統', color: '#4da3ff', status: '採用（DEC-002／003）；SD 卡為候選',
+    tag: 'PCB L3 · 主系統', color: '#4da3ff', status: '採用；SD 卡為候選',
     zStart: 42.82,
     summary: '主系統：飛行狀態判斷、減速傘與主傘點火、主遙測與完整資料記錄。與備援使用不同廠牌的晶片，降低同一缺陷同時影響兩邊的機率。',
     parts: [['MCU', 'STM32F405RGT6'], ['氣壓計', 'TE MS5611（須由正規通路購買）'], ['IMU', 'Bosch BMI088（加速度 ±24 g）'], ['高 g 加速度計', 'ADXL375（選配，±200 g）'], ['磁力計', 'MMC5983MA（選配，僅供飛行後分析）'], ['GNSS', 'u-blox M10（UART；自製 GPS 板與貼片天線）'], ['記錄', 'microSD（SDIO，候選）'], ['點火', '2 通道（減速傘、主傘），各接一顆點火頭']],
-    link: ['電池', '上層一對 18650（DEC-007）'], rf: '透過 L4 的 923 MHz 無線電', conn: '+Y 臂 2×20 接頭（主系統）',
+    link: ['電池', '一對 18650（分配待確認）'], rf: '透過 L4 的 923 MHz 無線電', conn: '+Y 臂 2×20 接頭（主系統）',
   },
   l4: {
     tag: 'PCB L4 · 通訊', color: '#b78bff', status: '無線電為候選；射頻切換尚未設計',
     zStart: 56.23,
-    summary: '通訊層：主系統的 923 MHz 無線電與天線介面。原本預留的第 4 層板已在 DEC-006 移除，因此這是最上面一片。',
+    summary: '通訊層：主系統的 923 MHz 無線電與天線介面。原本預留的第 4 層板已移除，因此這是最上面一片。',
     parts: [['無線電', 'Ebyte E22-900M22S（SX1262，候選）'], ['天線介面', '923 MHz 同軸線 → −Y 面支架 SMA 座'], ['備用天線', '落海備用天線的切換（射頻開關或功率分配器）未定'], ['供電', '主電源']],
     link: ['電池', '主系統上層電池（經 L2）'], rf: '923 MHz LoRa', conn: '板對板接頭到 L3',
   },
@@ -207,8 +207,8 @@ export const PCB_NOTES = [
 
 /** 與 v0.12 CAD 不同之處 */
 export const DIFFS = [
-  ['PCB 層數', 'CAD v0.12：5 片 → 本模型：4 片（DEC-006）'],
-  ['商用高度計', 'CAD v0.12 含高度計、電池盒、擋板、開關 → 本模型不含（DEC-004）'],
+  ['PCB 層數', 'CAD v0.12：5 片 → 本模型：4 片'],
+  ['商用高度計', 'CAD v0.12 含高度計、電池盒、擋板、開關 → 本模型不含（已取消）'],
   ['螺桿長度', '75.2 → 依四層縮短為示意'],
 ];
 

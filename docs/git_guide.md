@@ -55,7 +55,7 @@ python tools/check_docs.py
 python tools/check_sync.py
 git status
 git diff
-git add docs/decisions.md docs/interfaces.md
+git add docs/architecture.md docs/interfaces.md
 git diff --cached
 git commit -m "docs: 補上 433 MHz 的使用條件與比賽規則"
 git push -u origin docs/rf-433-regulation
@@ -74,13 +74,13 @@ git pull --ff-only origin main
 
 ## 完整範例：文件任務
 
-情境：DEC-001 寫著「433 MHz 在台灣的使用條件尚未確認」，成員 A 要查清楚。編號 #12、成員 A、B 都是虛構的。
+情境：architecture.md 寫著「433 MHz 在台灣的使用條件尚未確認」，成員 A 要查清楚。編號 #12、成員 A、B 都是虛構的。
 
 | 步驟 | 做什麼 | 產出 |
 | --- | --- | --- |
 | 1 | 用「任務」模板開 Issue：目的、範圍、交付物、驗收條件、執行者與審查人 | Issue #12 |
 | 2 | 從最新 main 開分支 `docs/rf-433-regulation` | 分支 |
-| 3 | 修改 DEC-001 與 RF-002，跑兩支檢查，提交推送 | commit |
+| 3 | 修改 architecture.md 與 RF-002，跑兩支檢查，提交推送 | commit |
 | 4 | 開 PR，照模板填，寫 `Closes #12`，指定成員 B 審查 | PR |
 | 5 | 成員 B 留意見，成員 A 在同一分支修正再推送 | 更新後的 PR |
 | 6 | 維護者 squash merge，大家同步 main，刪除分支 | main 上的成果 |
@@ -107,9 +107,9 @@ PR 的驗證欄寫實際做過的事：
 - 模型由腳本產生，腳本、模型、預覽圖、mechanical/cad/README.md 與受影響的介面（例如 MECH-001）放在同一個 PR。
 - CAD 在 GitHub 看不出差異，PR 一定附修改前後的圖與干涉檢查結果。
 
-### 會產生決策的任務
+### 會改變設計選擇的任務
 
-把「模擬或實驗」和「依結果做決定」分成兩個 PR，例如先 `experiment/max-accel-sim` 放輸入檔與結果，再 `docs/dec-002-accel-range` 更新 DEC-002 與 architecture.md 的元件表。決策由團隊確認，PR 裡寫明是誰、在哪次討論確認的。
+把「模擬或實驗」和「依結果做決定」分成兩個 PR，例如先 `experiment/max-accel-sim` 放輸入檔與結果，再 `docs/accel-range` 更新 architecture.md 的元件表與備註。要改成「採用」需經團隊確認，PR 裡寫明是誰、在哪次討論確認的。
 
 ## 常見問題
 
