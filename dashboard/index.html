@@ -267,9 +267,9 @@ app.innerHTML = `
 </section>
 
 <div class="grid row2" style="margin-top:16px">
-  <section id="components" class="card"><h2>元件選型 <span class="sub"><a href="${blob('docs/component_selection.md')}">完整總表</a></span></h2>
+  <section id="components" class="card"><h2>元件選型 <span class="sub"><a href="${blob('docs/architecture.md')}#元件選型">完整總表</a></span></h2>
     <div class="tablewrap"><table><thead><tr><th>系統</th><th>項目</th><th>選擇</th><th>狀態</th><th>依據</th></tr></thead><tbody>${compRows}</tbody></table></div></section>
-  <section id="team" class="card"><h2>分工 <span class="sub"><a href="${blob('docs/team.md')}">docs/team.md</a></span></h2>
+  <section id="team" class="card"><h2>分工 <span class="sub"><a href="${blob('CONTRIBUTING.md')}#5-分工">CONTRIBUTING.md</a></span></h2>
     ${team.length?`<div class="team">${team.map(t=>`<div class="member"><span class="code">${esc(t.code)}</span><span class="role">${esc(t.role)}</span><div class="duty">${esc(t.duty)}</div><div class="who">${esc(t.member)}</div></div>`).join('')}</div>`:'<p class="empty">尚未建立分工表。</p>'}</section>
 </div>
 

@@ -3,6 +3,7 @@ name: Documentation
 on:
   push:
   pull_request:
+    types: [opened, synchronize, reopened, edited]
   workflow_dispatch:
 
 permissions:
@@ -20,3 +21,19 @@ jobs:
           persist-credentials: false
       - name: Check local Markdown links
         run: python3 tools/check_docs.py
+
+  # 依 docs/README.md 的「連動修改規則」檢查相關文件是否一起修改。
+  # 只在 PR 執行；編輯 PR 說明後會重新檢查。
+  docs-sync:
+    name: docs-sync
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Check related documents are updated together
+        run: python3 tools/check_sync.py

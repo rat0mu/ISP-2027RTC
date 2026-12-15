@@ -1,4 +1,4 @@
-// 網站上顯示的所有說明文字。來源：docs/architecture.md、docs/decisions.md、docs/component_selection.md、
+// 網站上顯示的所有說明文字。來源：docs/architecture.md、docs/decisions.md、
 // docs/interfaces.md、mechanical/cad/README.md。尺寸單位 mm；站位 z 為航電艙自己的座標（原點在艙壁板底面）。
 // 凡 repo 沒有定案的內容一律標「未定案／待確認」，不在這裡補數字。
 
@@ -108,7 +108,7 @@ export const INFO = {
     summary: '自製 GPS 板立於設備艙 −X 面的凸台上，搭配頂蓋上的陶瓷貼片天線。主系統 GNSS 採用 u-blox M10（UART），設定 airborne 動態模式。',
     specs: [['佔位尺寸', '8 × 30 × 45，站位 z 222–267'], ['固定', '4 個 M3 自攻凸台（y = ±12，z = 228、261）']],
     bullets: ['板上配置與和主系統層的連線方式待確認。', '孔位是示意，依實際板子的安裝孔修改。'],
-    docs: ['docs/component_selection.md'],
+    docs: ['docs/architecture.md（元件選型）'],
   },
   cap: {
     tag: '列印件 · 可拆', status: '概念',
