@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Build the project dashboard from repository documents and git history.
 
-Reads docs/decisions.md, docs/component_selection.md, docs/interfaces.md,
-docs/architecture.md, docs/team.md, subsystem README status lines and recent
+Reads docs/decisions.md, docs/architecture.md (component tables and open
+items), docs/interfaces.md, CONTRIBUTING.md (team table), subsystem README
+status lines and recent
 git history, then writes a static site (index.html and data.json).
 No third-party packages and no network access are needed.
 """
@@ -101,7 +102,7 @@ COMPONENT_STATES = {"採用": "adopted", "提案中": "proposed", "候選": "can
 
 def parse_components() -> list[dict]:
     items = []
-    for title, body in sections(read("docs/component_selection.md")).items():
+    for title, body in sections(read("docs/architecture.md"), "### ").items():
         group = ("main" if title.startswith("主系統") else
                  "backup" if title.startswith("備援") else
                  "shared" if title.startswith("主備共用") else
@@ -149,7 +150,7 @@ def parse_open_items() -> list[str]:
 
 
 def parse_team() -> list[dict]:
-    for table in tables(read("docs/team.md")):
+    for table in tables(read("CONTRIBUTING.md")):
         header = table[0]
         if header[:2] == ["代號", "角色"]:
             return [dict(zip(["code", "role", "duty", "member"], map(plain, row))) for row in table[1:]]

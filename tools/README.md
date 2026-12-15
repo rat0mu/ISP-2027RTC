@@ -3,6 +3,7 @@
 目前提供：
 
 - check_docs.py：檢查 Markdown 的本地連結與標題錨點，不存取外部網站。
+- check_sync.py：依 [docs/README.md 的連動修改規則](../docs/README.md#連動修改規則) 檢查相關文件是否一起修改，見下方 [連動檢查](#連動檢查)。
 - build_dashboard.py：由 repo 文件與 git 紀錄產生專案儀表板網頁，見下方 [專案儀表板](#專案儀表板)。
 
 ## 本機執行
@@ -25,6 +26,19 @@ python tools/check_docs.py
 - 跳過程式碼區塊與外部網址；不檢查 setext 標題與複雜的 HTML 連結。
 - 這項檢查不驗證程式功能、電路正確性或系統適用性。
 
+## 連動檢查
+
+check_sync.py 讀取 docs/README.md「連動修改規則」表：PR 中改了左欄的檔案、但沒有改右欄的某個檔案時，列出缺少的檔案並以退出碼 1 結束。若該檔案確定不需修改，在 PR 說明寫出它的路徑與理由，檢查就會通過。
+
+~~~bash
+python3 tools/check_sync.py                         # 與 origin/main 比較
+python3 tools/check_sync.py --body-file pr_body.txt # 一併讀取 PR 說明草稿
+~~~
+
+.github/workflows/docs-check.yml 的 docs-sync job 在每個 PR 執行，PR 說明修改後也會重跑。要設為必要檢查，需在分支保護中另外設定。
+
+限制：只比對檔案層級，不檢查內容是否真的一致；PR 說明只要出現檔案路徑就視為已說明，審查人仍要確認理由。規則表要隨文件結構維護。
+
 ## 專案儀表板
 
 build_dashboard.py 讀取以下來源，產生深色風格的單頁網站（index.html 與 data.json）：
@@ -32,10 +46,10 @@ build_dashboard.py 讀取以下來源，產生深色風格的單頁網站（inde
 | 儀表板內容 | 來源 |
 | --- | --- |
 | 設計決策與狀態 | docs/decisions.md 各 `## DEC-` 段落的「狀態」行 |
-| 元件選型、系統架構圖 | docs/component_selection.md 各表格的「項目」「選擇」「狀態」「依據」欄 |
+| 元件選型、系統架構圖 | docs/architecture.md「元件選型」下各 `###` 小節表格的「項目」「選擇」「狀態」「依據」欄 |
 | 介面規格 | docs/interfaces.md 表格中編號為 `XXX-000` 格式的列 |
 | 待確認事項 | docs/architecture.md 的「待確認」清單 |
-| 分工 | docs/team.md 的分工表 |
+| 分工 | CONTRIBUTING.md 的分工表 |
 | 目錄實作狀態、開發階段 | 各目錄 README 的「狀態：」行，以及上述資料的統計 |
 | 最近活動 | git 紀錄（main 的 first-parent 歷史；PR 顯示標題，不顯示作者） |
 

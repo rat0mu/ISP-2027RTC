@@ -1,12 +1,12 @@
 # 機構
 
-狀態：概念模型 avbay v1.8（天線為 C1 配置，見 docs/rf_antenna_layout.md：頂蓋中央主 GNSS 四臂螺旋天線與追蹤器 LoRa 天線，−X 面垂掛 433 MHz 加載天線，−Y 面垂掛 923 MHz 主遙測天線，+Y 面備援 GNSS 板與落海螺旋天線；v1.1 起為全新配置：航電艙移到錐體擴張處、肩部留給回收系統；4 顆 18650 以 2 × 2 放在 PCB 開槽內同一層，上端出線；PCB 加大為直徑 120；433 MHz 天線改回 1/4 波長。v1.2 刪除商用高度計，改為 3D 列印底板以徑向螺絲鎖在鼻錐、上方疊承力板、M8 吊環螺栓穿過兩板），使用加長 60 mm 的假設鼻錐，尚未審查，尺寸未定案。v1.4、v1.2 與 v0.12 的檔案仍保留。
+狀態：概念模型 avbay v1.8（現行；天線為 C1 配置，位置見 [鼻錐天線佈局](../docs/rf_antenna_layout.md)）。avbay v1.9 是 2026-12-12 的結構修改提案，尚未審查。檢查用鼻錐為航電組提案的 LV-Haack 鼻錐（錐長 480），待結構組確認。尺寸未定案；機構摘要見 [系統架構](../docs/architecture.md#機構配置)，尺寸細節見 [cad/README.md](cad/README.md)。
 
 商用高度計已依 [DEC-004](../docs/decisions.md) 取消（CAD 自 avbay v1.2 起移除）；PCB 改為四層（DEC-006），CAD 仍為 5 片，待更新，見 [cad/README.md](cad/README.md)。
 
 放航電艙、固定件、CAD、裝配與接口尺寸。
 
-- CAD 工具：SOLIDWORKS 2018 SP3。
+- CAD 工具：SOLIDWORKS 2018 SP3。**待決**：avbay v1.9 的檔案是用 SOLIDWORKS 2026 產生的，2018 版可能打不開；是否升級或改回 2018 產生，待團隊討論。
 - 結構修改提案 avbay v1.9（2026-12-12 審查後的結構決定：鋁艙壁板、M10 吊環、6 × M4 徑向螺絲、O 形環、靜壓孔、堆疊框架、電池墊塊、追蹤器卡槽、定心環）：見 [cad/README.md](cad/README.md#avbay-v19結構修改2026-12-12)，尚未審查。
 - 現行來源檔與組立入口：[cad/](cad/README.md#avbay-v18現行) 的 `avbay_v1_8_assembly.SLDASM`；假設鼻錐由 `build_nose_assumed.py` 產生；全箭組合件 `rocket_溯芎v1_avbay_v1_8_nose_lvhaack_480.SLDASM` 由 `build_rocket.py` 產生，鼻錐換成航電組提案的 LV-Haack 鼻錐（錐長 480，`build_nose_assumed.py` 產生，待結構組確認）。
 - 箭體（航電以外）：結構組的 溯芎 v1，放在 [cad/airframe/](cad/README.md#箭體溯芎-v1)；唯一的修改是依團隊討論刪除鼻錐的 `NOSE_v2_base`。
