@@ -24,7 +24,7 @@
 | 慣性量測單元 | Bosch BMI088 | SPI | — | 提案中 | DEC-002 | 加速度 ±24 g；加速度與陀螺各一條 CS |
 | 高 g 加速度計 | ADXL375（選配） | SPI | 不設 | 提案中 | DEC-002 | ±200 g；依最大加速度模擬決定 |
 | 磁力計 | MEMSIC MMC5983MA（選配） | I2C | LIS3MDL | 提案中 | DEC-002 | 僅供飛行後分析；2026-11-14 由使用者選定 |
-| GNSS | u-blox M10（例如 MAX-M10S） | UART | — | 提案中 | DEC-002 | 設定 airborne 動態模式；搭配自製陶瓷貼片天線 |
+| GNSS | u-blox M10：接收機在主系統層，天線為主動四臂螺旋天線（QHA） | UART | Matek M10Q-5883 等天線一體模組（須先通過發射時的 C/N0 測試） | 提案中 | DEC-002 | 設定 airborne 動態模式；QHA 立在頂蓋中央 (0, 0)，右旋圓極化，CAD 佔位直徑 29、高 58，型號未選；LNA 前要有 1575 MHz SAW（avbay v1.8 C1） |
 | 無線電 | Ebyte E22-900M22S（SX1262） | SPI | E22-900T22S（UART） | 候選 | DEC-001（頻段） | 920–925 MHz；模組型號尚未寫成決策 |
 | 資料記錄 | microSD | SDIO | SPI NOR Flash | 候選 | — | 尚未決策 |
 
@@ -35,7 +35,7 @@
 | MCU | STM32L476RGT6 | — | ESP32-S3、RP2350 | 提案中 | DEC-003 | LQFP64 低功耗系列；可用 Nucleo-L476RG 驗證 |
 | 氣壓計 | Bosch BMP390 | SPI 或 I2C | BMP581、DPS310 | 提案中 | DEC-002 | 與主系統不同廠 |
 | 慣性量測單元 | ST LSM6DSO32 | SPI | — | 提案中 | DEC-002 | 加速度 ±32 g |
-| GNSS | Quectel L76K | UART | 其他非 u-blox 模組 | 提案中 | DEC-002 | 與主系統不同晶片 |
+| GNSS | Quectel L76K：CAD 暫定 Seeed L76K GNSS Module for XIAO（外接主動式天線） | UART | 其他非 u-blox 模組（例如 ATGM336H） | 提案中 | DEC-002 | 與主系統不同晶片；C1 配置：L76K 板與貼片天線在設備艙 +Y 面，貼片朝 +Y，z 155–200，CAD 佔位 30 × 8 × 45（avbay v1.8 C1） |
 | 無線電 | Ebyte E22-400M22S（SX1268） | SPI | E22-400T22S（UART） | 候選 | DEC-001（頻段） | 433 MHz 在台灣的使用條件尚未確認 |
 | 資料記錄 | SPI NOR Flash | SPI | microSD | 候選 | — | 尚未決策 |
 
@@ -49,14 +49,7 @@
 
 ## 商用高度計（主傘）
 
-獨立於自製航電，不裝在 PCB 堆疊上，也不與主備系統通訊。
-
-| 項目 | 選擇 | 替代方案 | 狀態 | 依據 | 備註 |
-| --- | --- | --- | --- | --- | --- |
-| 高度計 | Missile Works RRC3 Sport | PerfectFlite StratoLoggerCF | 候選 | — | 型號未定；工作電壓、尺寸與價格待以原廠資料確認 |
-| 電池 | 小型鋰電（模型以 2S 300 mAh、13 × 45 × 17 mm 預留） | 1S 鋰電、9 V | 候選 | — | 依高度計工作電壓決定；保護板的過電流門檻須高於點火電流，要實測 |
-| 電源開關 | 螺絲式開關，朝外，由鼻錐壁開孔操作 | — | 候選 | — | 開孔位置待與結構組確認 |
-| 位置 | 高度計在設備艙 −X 面外側；電池在脊柱背面的電池盒 | — | 候選 | avbay v0.12 | 見 [CAD 說明](../mechanical/cad/README.md) |
+已刪除（2026-12-06，avbay v1.2）：不再使用商用高度計及其獨立電池與開關。原本的候選是 Missile Works RRC3 Sport（替代 PerfectFlite StratoLoggerCF），見 git 歷史。主傘割繩器改由誰觸發待定，見 [系統架構草案](architecture.md)。
 
 ## 待確認
 
@@ -75,3 +68,9 @@
 | 2026-11-14 | CAD 更新為 avbay v0.10：層距 13.41 mm、接頭佔位 2×20 與 2×10 |
 | 2026-11-15 | 加入主傘用商用高度計、獨立電池與開關（候選）；CAD 更新為 avbay v0.11 |
 | 2026-11-16 | CAD 更新為 avbay v0.12：公版追蹤器改為 36 × 57 × 106，艙壁板改為旋轉卡扣 |
+| 2026-12-06 | CAD 改為全新配置 avbay v1.1：艙壁板移到錐體擴張處、電池 2 × 2 放在 PCB 開槽內、PCB 加大為直徑 120 |
+| 2026-12-06 | 刪除商用高度計、電池與開關；CAD 更新為 avbay v1.2（列印底板以徑向螺絲固定、承力板、吊環螺栓） |
+| 2026-12-09 | CAD 更新為 avbay v1.4（天線佈局方案 B）：主 GNSS 改為 MAX-M10S 自製板疊在頂蓋上；備援 GNSS 從 CAD 刪除，位置待定 |
+| 2026-12-10 | CAD 更新為 avbay v1.8（依鼻錐天線佈局規劃）：主、備援 GNSS 改為兩支主動 QHA（主在頂蓋、備援在設備艙 −X 面），接收機回到板堆疊；433 MHz 改 +Y 面螺旋短天線；920 MHz 主遙測共用落海天線 |
+| 2026-12-10 | avbay v1.8 模型拿掉所有天線與天線座（佈局保留在 rf_antenna_layout.md 與 `build_avbay.py` 的 `ANTENNAS_REMOVED`） |
+| 2026-12-11 | avbay v1.8 天線改為 C1 配置：主 GNSS QHA 在頂蓋中央、追蹤器天線在頂蓋 (0, +24)、433 MHz 加載天線垂掛在 −X 面、923 MHz 主遙測垂掛在 −Y 面、備援 GNSS 與落海螺旋天線在 +Y 面 |
