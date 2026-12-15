@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>2027RTC 全箭 · 互動 3D 模型</title>
+  <meta name="description" content="台灣盃火箭 2027RTC 全箭概念模型的互動式 3D 檢視：箭體、航電艙、回收系統與完整的開傘流程動畫。">
+  <meta name="theme-color" content="#0b0b0b">
+  <link rel="stylesheet" href="css/style.css">
+  <script type="importmap">
+    { "imports": { "three": "./vendor/three/three.module.js", "three/addons/": "./vendor/three/addons/" } }
+  </script>
+</head>
+<body>
+  <div class="ticker">台灣盃火箭 2027RTC · 全箭概念模型 · 未經團隊審查，尺寸未定案</div>
+
+  <!-- ===================== 全箭（首頁主體） ===================== -->
+  <div id="rocket-view">
+    <div id="rk" aria-label="全箭 3D 模型與開傘流程">
+      <div class="rk-top">
+        <div class="rk-title"><b>2027RTC</b></div>
+        <div class="rk-modes" role="group" aria-label="檢視模式">
+          <button type="button" data-rk-mode="struct" class="on" aria-pressed="true">全箭結構</button>
+          <button type="button" data-rk-mode="flow" aria-pressed="false">開傘流程</button>
+          <a href="#avbay" class="rk-opt" title="航電艙詳細檢視：PCB 分層、天線與內部結構">航電艙</a>
+        </div>
+        <div class="rk-tools">
+          <button type="button" class="rk-btn" id="rk-xray" aria-pressed="false">透視外殼</button>
+          <label class="rk-btn rk-ex" id="rk-exw">爆炸圖 <input type="range" id="rk-ex" min="0" max="1" step="0.01" value="0" aria-label="爆炸圖展開程度"></label>
+          <button type="button" class="rk-btn" id="rk-reset">重設視角</button>
+        </div>
+      </div>
+      <div id="rk-stage">
+        <canvas id="rk-gl" aria-label="全箭 3D 模型，可旋轉並點選零件"></canvas>
+        <div id="rk-load">載入全箭模型…</div>
+        <div id="rk-tip" hidden></div>
+        <div id="rk-hud" hidden><span>T+ <b id="rk-t">0.0</b> s</span><span>高度 <b id="rk-alt">0</b> m</span><span class="ph" id="rk-phase">發射台</span></div>
+        <p class="rk-note">尺寸取自 SOLIDWORKS 組合件（概念設計）。傘、束帶、割繩器、火藥與吊繩為示意；高度與時間為估計，畫面高度已壓縮。</p>
+      </div>
+      <aside class="rk-side">
+        <div id="rk-info"></div>
+        <div id="rk-list"></div>
+        <div id="rk-phases" hidden></div>
+      </aside>
+      <div class="rk-time" id="rk-time" hidden>
+        <button type="button" class="btn-black" id="rk-play" aria-pressed="false">播放</button>
+        <div class="rk-track"><input type="range" id="rk-scrub" min="0" max="38" step="0.01" value="0" aria-label="開傘流程時間軸"><div class="rk-marks" id="rk-marks"></div></div>
+        <button type="button" class="btn-line" id="rk-speed" title="播放速度">1×</button>
+      </div>
+    </div>
+
+    <section class="catalog">
+      <header><h2>全箭組成</h2><a href="#" data-rk-play>播放開傘流程 →</a></header>
+      <div class="grid">
+        <article class="item"><img data-rkshot="nose" width="480" height="360" alt="鼻錐"><h3>鼻錐</h3><footer><span>480 mm</span><button data-rk-focus="nose" aria-label="在模型中查看鼻錐">＋</button></footer></article>
+        <article class="item"><img data-rkshot="av" width="480" height="360" alt="航電艙"><h3>航電艙</h3><footer><span>avbay v0.12</span><a class="go" href="#avbay" aria-label="打開航電艙詳細檢視">→</a></footer></article>
+        <article class="item"><img data-rkshot="rec" width="480" height="360" alt="回收系統"><h3>回收系統</h3><footer><span>單一分離面</span><button data-rk-play aria-label="播放開傘流程">▶</button></footer></article>
+        <article class="item"><img data-rkshot="body" width="480" height="360" alt="箭身與尾翼"><h3>箭身與尾翼</h3><footer><span>Ø148 mm</span><button data-rk-focus="body" aria-label="在模型中查看箭身">＋</button></footer></article>
+      </div>
+    </section>
+
+    <section class="feature">
+      <div class="feature-text">
+        <h2>單一分離面<br>兩段開傘</h2>
+        <p>頂點時鼻錐連同航電艙彈出，減速傘先張開；<br>主傘用束帶綁住，約 400 m 由割繩器 A／B 放出。</p>
+        <button class="btn-black" data-rk-play>播放開傘流程</button>
+      </div>
+      <img class="feature-img" data-rkshot="hang" width="1280" height="760" alt="主傘與減速傘下降中的全箭">
+    </section>
+
+    <section class="catalog specs">
+      <header><h2>主要尺寸</h2><a href="#avbay">航電艙規格 →</a></header>
+      <dl>
+        <div><dt>全長</dt><dd>2423 mm</dd><span>含噴嘴</span></div>
+        <div><dt>箭身外徑</dt><dd>148 mm</dd><span>上、下段箭身</span></div>
+        <div><dt>鼻錐</dt><dd>480 mm</dd><span>肩部 100，插入箭身 80</span></div>
+        <div><dt>上段箭身</dt><dd>900 mm</dd><span>回收艙</span></div>
+        <div><dt>下段箭身</dt><dd>1140 mm</dd><span>發動機與尾翼</span></div>
+        <div><dt>目標頂點</dt><dd>約 3400 m</dd><span>估計值</span></div>
+        <div><dt>主傘開傘</dt><dd>約 400 m</dd><span>估計值</span></div>
+        <div><dt>CAD 零件</dt><dd>76 件</dd><span>不含官方發動機；另有 4 項回收示意</span></div>
+      </dl>
+    </section>
+  </div>
+
+  <!-- ===================== 航電艙（全箭中的一個選項） ===================== -->
+  <div id="avbay-view" hidden>
+  <div id="app" class="hero">
+    <div id="stage">
+      <div id="hero-word" aria-hidden="true">AVBAY</div>
+      <canvas id="gl" aria-label="航電艙 3D 檢視"></canvas>
+      <div id="pins" aria-hidden="false"></div>
+      <div id="tip" hidden></div>
+      <div id="wheel-hint" aria-hidden="true">按住 Ctrl／⌘ 加滾輪縮放，或用右側＋－</div>
+      <div id="readout" aria-hidden="true"><span>AZ <b id="r-az">000</b>°</span><span>EL <b id="r-el">00</b>°</span><span>DIST <b id="r-d">00.0</b> cm</span></div>
+      <div class="hero-note br">台灣盃<br>2027RTC<br>航電艙</div>
+      <div class="hero-cta">
+        <button class="btn-black" data-act="inner" title="打開互動式內部結構視圖 (I)"><span class="when-off">打開內部結構</span><span class="when-on">關閉內部結構</span></button>
+        <button class="btn-line" data-act="detail" title="靠近觀察表面細節">靠近看細節</button>
+        <a class="btn-line" href="#rocket" title="回到全箭">← 回到全箭</a>
+      </div>
+    </div>
+
+    <header id="top">
+      <nav class="nav-left" aria-label="資訊">
+        <a class="nav-back" href="#rocket">← 全箭</a>
+        <button data-tab="stack">分層</button>
+        <button data-tab="antenna">天線</button>
+        <button data-tab="specs">規格</button>
+        <button data-tab="status">狀態</button>
+      </nav>
+      <div class="brand" title="台灣盃航電艙 · 互動 3D 模型"><b>AVBAY</b><small>2027RTC 航電艙</small></div>
+      <div class="nav-right">
+        <span class="top-badge" title="尺寸取自 CAD v0.12，並依 DEC-004／DEC-006 更新">概念模型 · 未定案</span>
+        <button id="panel-toggle" class="icon" title="收合／展開資訊面板" aria-label="收合或展開資訊面板">☰</button>
+      </div>
+    </header>
+
+    <nav id="toolbar" aria-label="檢視控制">
+      <button class="tb" data-act="zoom-in" title="放大 (+)"><span class="g">＋</span><span class="l">放大</span></button>
+      <button class="tb" data-act="zoom-out" title="縮小 (−)"><span class="g">－</span><span class="l">縮小</span></button>
+      <button class="tb" data-act="reset" title="重設視角 (R)"><span class="g">⟲</span><span class="l">重設</span></button>
+      <span class="sep"></span>
+      <button class="tb toggle" data-act="rotate" title="自動旋轉"><span class="g">◎</span><span class="l">自轉</span></button>
+      <button class="tb toggle" data-act="rf" title="RF 示意：各天線的發射環（示意，非場型）"><span class="g">((•))</span><span class="l">RF</span></button>
+      <button class="tb toggle" data-act="scan" title="掃描光環"><span class="g">≋</span><span class="l">掃描</span></button>
+      <button class="tb toggle" data-act="nose" title="顯示鼻錐與旋轉卡扣"><span class="g">◭</span><span class="l">鼻錐</span></button>
+    </nav>
+    <div id="detail-menu" hidden></div>
+
+    <aside id="inner" hidden aria-label="內部結構視圖"></aside>
+
+    <aside id="panel" aria-label="航電艙資訊">
+      <div id="tabs" role="tablist">
+        <button class="on" data-tab="overview">總覽</button>
+        <button data-tab="stack">分層</button>
+        <button data-tab="antenna">天線</button>
+        <button data-tab="specs">規格</button>
+        <button data-tab="status">狀態</button>
+      </div>
+      <div id="selected" hidden></div>
+      <div id="panel-body"></div>
+    </aside>
+
+    <div id="loading"><div class="spinner"></div><span>正在建構航電艙…</span></div>
+  </div>
+
+  <section class="band" aria-label="系統">
+    <a href="#" class="band-item" data-goto="l3">
+      <img data-shot="l3" width="360" height="270" alt="L3 主系統板">
+      <div><b>主系統</b><span>L3 · STM32F405 · 923 MHz</span><i>→</i></div>
+    </a>
+    <a href="#" class="band-item" data-goto="l1">
+      <img data-shot="l1" width="360" height="270" alt="L1 備援板">
+      <div><b>備援系統</b><span>L1 · STM32L476 · 433 MHz</span><i>→</i></div>
+    </a>
+    <a href="#" class="band-item" data-goto="tracker">
+      <img data-shot="top" width="300" height="360" alt="設備艙、追蹤器與天線">
+      <div><b>追蹤與天線</b><span>公版追蹤器 · 五組天線</span><i>→</i></div>
+    </a>
+  </section>
+
+  <section class="feature">
+    <div class="feature-text">
+      <h2>四層 PCB<br>各司其職</h2>
+      <p>備援、電源、主系統、通訊由下往上堆疊，<br>層距 13.41 mm，中央脊柱放四顆 18650。</p>
+      <button class="btn-black" data-action="inner">打開內部結構</button>
+    </div>
+    <img class="feature-img" data-shot="stack" width="1280" height="760" alt="PCB 疊層與電池特寫">
+  </section>
+
+  <section class="catalog">
+    <header><h2>PCB 分層</h2><a href="#" data-goto="l4">逐層查看 →</a></header>
+    <div class="grid">
+      <article class="item"><img data-shot="l4" width="480" height="360" alt="L4 通訊板"><h3>L4 通訊層</h3><p>923 MHz 無線電、天線介面</p><footer><span>Ø110 × 1.6 mm</span><button data-goto="l4" aria-label="查看 L4 通訊層">＋</button></footer></article>
+      <article class="item"><img data-shot="l3" width="480" height="360" alt="L3 主系統板"><h3>L3 主系統</h3><p>主 MCU、主感測器、SD 卡</p><footer><span>Ø110 × 1.6 mm</span><button data-goto="l3" aria-label="查看 L3 主系統">＋</button></footer></article>
+      <article class="item"><img data-shot="l2" width="480" height="360" alt="L2 電源板"><h3>L2 電源層</h3><p>電池保護、升降壓、分流</p><footer><span>Ø110 × 1.6 mm</span><button data-goto="l2" aria-label="查看 L2 電源層">＋</button></footer></article>
+      <article class="item"><img data-shot="l1" width="480" height="360" alt="L1 備援板"><h3>L1 備援層</h3><p>備援 MCU、433 MHz 無線電</p><footer><span>Ø110 × 1.6 mm</span><button data-goto="l1" aria-label="查看 L1 備援層">＋</button></footer></article>
+    </div>
+  </section>
+  </div>
+
+  <footer class="foot">
+    <p>概念模型，未經團隊審查。全箭取自 SOLIDWORKS 組合件（溯芎 v1 箭體與 avbay v0.12）；傘與回收裝置為示意，高度與時間為估計。航電艙詳細視圖的尺寸取自 CAD v0.12 並依 DEC-004、DEC-006 更新，PCB 走線與元件外形為視覺示意。能顯示不代表機構、電路、韌體或飛行就緒。</p>
+    <p>three.js r170（MIT）</p>
+  </footer>
+  <noscript><p style="position:fixed;inset:0;display:grid;place-items:center;background:#e9e9e6">此頁面需要啟用 JavaScript 與 WebGL。</p></noscript>
+  <script type="module" src="js/rocket.js"></script>
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

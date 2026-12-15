@@ -57,3 +57,6 @@ tests/output/
 # CSV, BOM, Gerber and calibration inputs are NOT globally ignored.
 # Keep small required test inputs and versioned release evidence deliberately.
 # Review before adding large generated assets.
+
+# Claude Code local settings
+.claude/
