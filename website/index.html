@@ -1,0 +1,1622 @@
+<!doctype html>
+<html lang="zh-Hant" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>台灣盃任務紀錄</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  /* ===== 色彩設定：預設深色，要換配色只改這裡 ===== */
+  :root, :root[data-theme="dark"] {
+    --bg: #0a0a0a;
+    --panel: #0a0a0a;
+    --card: #161616;
+    --card-2: #1c1c1c;
+    --border: #262626;
+    --border-strong: #333333;
+    --fg: #fafafa;
+    --fg-2: #d4d4d4;
+    --muted: #8f8f8f;
+    --grid: #262626;
+    --hover: #1f1f1f;
+    --active: #222222;
+    --ok: #22c55e;   --ok-soft: rgba(34,197,94,.14);
+    --bad: #f05252;  --bad-soft: rgba(240,82,82,.14);
+    --warn: #eab308; --warn-soft: rgba(234,179,8,.14);
+    --info: #8fb4ff; --info-soft: rgba(143,180,255,.14);
+    --chip: #fafafa; --chip-fg: #0a0a0a;
+    --radius: 14px;
+    --side: 248px;
+    color-scheme: dark;
+  }
+  :root[data-theme="light"] {
+    --bg: #f4f4f5; --panel: #fafafa; --card: #ffffff; --card-2: #f7f7f7;
+    --border: #e4e4e7; --border-strong: #d4d4d8; --fg: #09090b; --fg-2: #27272a;
+    --muted: #6b6b73; --grid: #ececef; --hover: #f0f0f2; --active: #ebebee;
+    --ok: #15803d;   --ok-soft: #e7f6ec;
+    --bad: #c42b2b;  --bad-soft: #fdeaea;
+    --warn: #a16207; --warn-soft: #fdf5d9;
+    --info: #1d4ed8; --info-soft: #e8eefc;
+    --chip: #09090b; --chip-fg: #ffffff;
+    color-scheme: light;
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; scroll-padding-top: 20px; }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; } }
+  body {
+    margin: 0; background: var(--bg); color: var(--fg);
+    font: 15px/1.55 "Inter", system-ui, -apple-system, "Segoe UI", "Noto Sans TC", "Microsoft JhengHei", "PingFang TC", sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: var(--fg); text-underline-offset: 3px; text-decoration-color: var(--border-strong); }
+  a:hover { text-decoration-color: var(--fg); }
+  :focus-visible { outline: 2px solid var(--fg); outline-offset: 2px; border-radius: 6px; }
+  svg.i { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+
+  /* ===== 側欄 ===== */
+  .layout { display: grid; grid-template-columns: var(--side) minmax(0, 1fr); min-height: 100vh; }
+  .side {
+    position: sticky; top: 0; height: 100vh; display: flex; flex-direction: column;
+    background: var(--panel); border-right: 1px solid var(--border); padding: 18px 14px; min-width: 0;
+  }
+  .side-head { display: flex; align-items: center; justify-content: space-between; padding: 2px 8px 16px; }
+  .logo { display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 15px; }
+  .logo-mark {
+    width: 28px; height: 28px; border-radius: 8px; background: var(--fg); color: var(--bg);
+    display: grid; place-items: center;
+  }
+  .logo-mark svg { width: 16px; height: 16px; }
+  .logo small { display: block; font-weight: 400; font-size: 12px; color: var(--muted); line-height: 1.2; }
+
+  .search {
+    display: flex; align-items: center; gap: 8px; padding: 0 10px; height: 40px;
+    background: var(--card); border: 1px solid var(--border); border-radius: 10px; color: var(--muted);
+  }
+  .search input { flex: 1; min-width: 0; background: none; border: 0; outline: none; color: var(--fg); font: inherit; font-size: 14px; }
+  .search input::placeholder { color: var(--muted); }
+  .kbd { display: flex; gap: 3px; }
+  .kbd span {
+    font-size: 11px; min-width: 20px; height: 20px; padding: 0 5px; display: grid; place-items: center;
+    border: 1px solid var(--border-strong); border-radius: 5px; color: var(--muted);
+  }
+  .search:focus-within { border-color: var(--border-strong); }
+
+  .nav { flex: 1; overflow-y: auto; margin-top: 14px; scrollbar-width: thin; }
+  .nav-group { font-size: 12px; color: var(--muted); padding: 14px 10px 6px; }
+  .nav ul { list-style: none; margin: 0; padding: 0; }
+  .nav a {
+    display: flex; align-items: center; gap: 11px; padding: 9px 10px; border-radius: 10px;
+    color: var(--fg-2); text-decoration: none; font-size: 14.5px; transition: background .15s, color .15s;
+  }
+  .nav a svg { color: var(--muted); transition: color .15s; }
+  .nav a:hover { background: var(--hover); color: var(--fg); }
+  .nav a.active { background: var(--active); color: var(--fg); font-weight: 500; }
+  .nav a.active svg { color: var(--fg); }
+  .nav li[hidden] { display: none; }
+  .nav-empty { font-size: 13px; color: var(--muted); padding: 8px 10px; }
+
+  .whats-new { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; margin-top: 12px; }
+  .whats-new .t { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); }
+  .whats-new .t svg { width: 15px; height: 15px; }
+  .whats-new ul { list-style: none; margin: 8px 0 0; padding: 0 0 0 6px; border-left: 1px solid var(--border-strong); }
+  .whats-new li { font-size: 13.5px; padding: 4px 0 4px 12px; position: relative; color: var(--fg-2); }
+  .whats-new li::before { content: ""; position: absolute; left: -9px; top: 13px; width: 5px; height: 5px; border-radius: 50%; background: var(--muted); }
+  .side-foot { display: flex; gap: 6px; margin-top: 10px; }
+  .icon-btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 38px; padding: 0 12px;
+    background: transparent; border: 1px solid var(--border); border-radius: 10px; color: var(--fg-2);
+    font: inherit; font-size: 13px; cursor: pointer; transition: background .15s;
+  }
+  .icon-btn:hover { background: var(--hover); color: var(--fg); }
+  .side-foot .icon-btn { flex: 1; }
+
+  /* ===== 主內容 ===== */
+  main { padding: 28px 32px 80px; max-width: 1240px; width: 100%; min-width: 0; }
+  section { margin-bottom: 48px; }
+  .page-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 20px; }
+  h1 { font-size: 22px; font-weight: 600; margin: 0; letter-spacing: -.01em; }
+  h2 { font-size: 18px; font-weight: 600; margin: 0 0 4px; letter-spacing: -.01em; }
+  h3 { font-size: 14px; font-weight: 500; margin: 0 0 12px; color: var(--fg-2); }
+  .lead { color: var(--muted); margin: 0 0 18px; font-size: 13.5px; }
+  .sec-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
+  .sec-head .lead { margin: 0; }
+  .note {
+    display: flex; gap: 10px; align-items: flex-start; font-size: 13.5px; color: var(--fg-2);
+    background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; margin: 0 0 16px;
+  }
+  .note svg { color: var(--warn); margin-top: 1px; }
+
+  .grid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); }
+  .grid.kpis { grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); }
+  .grid-2 { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px 22px; min-width: 0; }
+
+  .kpi-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 13.5px; color: var(--fg-2); }
+  .kpi-val { font-size: 28px; font-weight: 600; letter-spacing: -.02em; margin-top: 18px; font-variant-numeric: tabular-nums; line-height: 1.2; }
+  .kpi-val.sm { font-size: 19px; }
+  .kpi-sub { font-size: 13px; color: var(--muted); margin-left: 6px; font-weight: 400; letter-spacing: 0; }
+  .kpi-sub b { font-weight: 500; color: var(--ok); }
+  .kpi-sub b.down { color: var(--bad); }
+
+  .delta { display: inline-flex; align-items: center; gap: 5px; font-size: 12.5px; font-weight: 500; white-space: nowrap; }
+  .delta::before { content: ""; width: 12px; height: 12px; border-radius: 50%; background: currentColor; -webkit-mask: var(--arrow) center/10px no-repeat; mask: var(--arrow) center/10px no-repeat; }
+  .delta.up { color: var(--ok); --arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Ccircle cx='6' cy='6' r='6'/%3E%3C/svg%3E"); }
+  .delta.down { color: var(--bad); --arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Ccircle cx='6' cy='6' r='6'/%3E%3C/svg%3E"); }
+  .delta.flat { color: var(--muted); --arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Ccircle cx='6' cy='6' r='6'/%3E%3C/svg%3E"); }
+
+  .bar { height: 4px; background: var(--border); border-radius: 999px; overflow: hidden; margin-top: 14px; }
+  .bar > span { display: block; height: 100%; background: var(--fg); border-radius: 999px; transition: width .4s; }
+
+  /* ===== 圖表 ===== */
+  .chart-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; }
+  .chart-title { font-size: 13.5px; color: var(--fg-2); display: flex; align-items: center; gap: 6px; }
+  .chart-big { font-size: 26px; font-weight: 600; letter-spacing: -.02em; margin-top: 4px; font-variant-numeric: tabular-nums; }
+  .chart-wrap { position: relative; margin-top: 12px; }
+  .chart-wrap svg { display: block; width: 100%; height: 260px; overflow: visible; touch-action: pan-y; }
+  .chart-wrap svg:focus-visible { outline-offset: 6px; }
+  .tip {
+    position: absolute; pointer-events: none; background: var(--card-2); border: 1px solid var(--border-strong);
+    border-radius: 10px; padding: 8px 12px; font-size: 13px; white-space: nowrap; opacity: 0; transition: opacity .12s;
+    box-shadow: 0 8px 24px rgba(0,0,0,.35); z-index: 2;
+  }
+  .tip.show { opacity: 1; }
+  .tip .d { color: var(--muted); font-size: 12px; margin-bottom: 2px; }
+  .tip .v { display: flex; align-items: center; gap: 10px; }
+  .tip .v i { width: 8px; height: 8px; border-radius: 50%; background: var(--fg); }
+  .tip .v b { font-weight: 600; margin-left: auto; font-variant-numeric: tabular-nums; }
+  .chart-table summary { cursor: pointer; font-size: 13px; color: var(--muted); margin-top: 8px; width: fit-content; }
+
+  /* ===== 分頁切換 / 分段條 ===== */
+  .tabs { display: flex; border-bottom: 1px solid var(--border); margin: 4px 0 16px; }
+  .tabs button {
+    flex: 1; background: none; border: 0; border-bottom: 2px solid transparent; margin-bottom: -1px;
+    padding: 10px 8px; color: var(--muted); font: inherit; font-size: 13.5px; cursor: pointer; transition: color .15s, border-color .15s;
+    min-height: 40px;
+  }
+  .tabs button:hover { color: var(--fg-2); }
+  .tabs button[aria-selected="true"] { color: var(--fg); border-bottom-color: var(--fg); font-weight: 500; }
+  .seg { display: flex; gap: 4px; height: 6px; margin-bottom: 14px; }
+  .seg span { border-radius: 999px; background: var(--border-strong); min-width: 6px; transition: flex-grow .3s; }
+  .seg span:nth-child(1) { background: var(--muted); }
+  .seg span:nth-child(2) { background: var(--fg-2); }
+  .seg span:nth-child(3) { background: var(--fg); }
+  .tiles { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 130px), 1fr)); }
+  .tile { border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; }
+  .tile::before { content: ""; display: block; width: 24px; height: 4px; border-radius: 999px; background: var(--border-strong); margin-bottom: 10px; }
+  .tile:nth-child(1)::before { background: var(--muted); }
+  .tile:nth-child(2)::before { background: var(--fg-2); }
+  .tile:nth-child(3)::before { background: var(--fg); }
+  .tile .l { font-size: 13px; color: var(--fg-2); }
+  .tile .n { font-size: 20px; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .tile .n small { font-size: 13px; font-weight: 400; color: var(--muted); margin-left: 4px; }
+
+  /* ===== 表格 / 標籤 ===== */
+  .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: var(--radius); background: var(--card); }
+  .card .table-wrap { border: 0; border-radius: 0; background: none; margin: 0 -22px -20px; }
+  table { width: 100%; min-width: 560px; border-collapse: collapse; font-size: 13.5px; }
+  th, td { text-align: left; padding: 12px 18px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  th { font-weight: 500; white-space: nowrap; font-size: 12.5px; color: var(--muted); }
+  tr:last-child td { border-bottom: 0; }
+  tbody tr { transition: background .12s; }
+  tbody tr:hover { background: var(--card-2); }
+  td.num { font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--fg-2); }
+
+  .tag {
+    display: inline-flex; align-items: center; gap: 6px; padding: 2px 9px; border-radius: 999px; font-size: 12px;
+    font-weight: 500; white-space: nowrap; background: var(--hover); color: var(--fg-2); border: 1px solid var(--border);
+  }
+  .tag::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; opacity: .8; }
+  .tag.ok { background: var(--ok-soft); color: var(--ok); border-color: transparent; }
+  .tag.warn { background: var(--warn-soft); color: var(--warn); border-color: transparent; }
+  .tag.bad { background: var(--bad-soft); color: var(--bad); border-color: transparent; }
+  .tag.info { background: var(--info-soft); color: var(--info); border-color: transparent; }
+
+  dl.kv { display: grid; grid-template-columns: max-content 1fr; gap: 8px 18px; margin: 0; font-size: 13.5px; }
+  dl.kv dt { color: var(--muted); }
+  dl.kv dd { margin: 0; }
+  ul.plain { margin: 0; padding-left: 18px; font-size: 13.5px; color: var(--fg-2); }
+  ul.plain li { margin: 3px 0; }
+
+  .feed { list-style: none; margin: 0; padding: 0; }
+  .feed li { display: flex; gap: 12px; align-items: flex-start; padding: 11px 0; border-bottom: 1px solid var(--border); font-size: 13.5px; }
+  .feed li:last-child { border-bottom: 0; padding-bottom: 0; }
+  .feed .when { margin-left: auto; color: var(--muted); font-size: 12.5px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+
+  .timeline { list-style: none; margin: 0; padding: 0 0 0 4px; }
+  .timeline li { position: relative; padding: 0 0 18px 22px; font-size: 14px; }
+  .timeline li::after { content: ""; position: absolute; left: 4px; top: 16px; bottom: -2px; width: 1px; background: var(--border-strong); }
+  .timeline li:last-child::after { display: none; }
+  .timeline li::before {
+    content: ""; position: absolute; left: 0; top: 6px; width: 9px; height: 9px;
+    border-radius: 50%; border: 1px solid var(--muted); background: var(--card);
+  }
+  .timeline li.done::before { background: var(--muted); border-color: var(--muted); }
+  .timeline li.next::before { background: var(--fg); border-color: var(--fg); box-shadow: 0 0 0 4px var(--hover); }
+  .timeline li.done { color: var(--muted); }
+  .timeline .date { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+
+  .checklist { list-style: none; margin: 0; padding: 0; }
+  .checklist label { display: flex; gap: 12px; align-items: flex-start; padding: 9px 0; cursor: pointer; font-size: 14px; min-height: 40px; color: var(--fg-2); }
+  .checklist input {
+    appearance: none; width: 18px; height: 18px; margin: 1px 0 0; flex: none; cursor: pointer;
+    border: 1px solid var(--border-strong); border-radius: 5px; background: transparent; display: grid; place-items: center;
+    transition: background .15s, border-color .15s;
+  }
+  .checklist input:checked { background: var(--fg); border-color: var(--fg); }
+  .checklist input:checked::after { content: ""; width: 9px; height: 5px; border: 2px solid var(--bg); border-top: 0; border-right: 0; transform: translateY(-1px) rotate(-45deg); }
+  .checklist input:checked + span { color: var(--muted); text-decoration: line-through; }
+  .check-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .check-head h3 { margin: 0; }
+  .check-count { font-size: 12.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
+
+  details.log { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); margin-bottom: 10px; }
+  details.log[hidden] { display: none; }
+  details.log summary {
+    cursor: pointer; padding: 14px 18px; display: flex; gap: 10px; align-items: center;
+    flex-wrap: wrap; list-style: none; font-size: 14.5px; border-radius: var(--radius);
+  }
+  details.log summary:hover { background: var(--card-2); }
+  details.log summary::-webkit-details-marker { display: none; }
+  details.log summary .chev { color: var(--muted); transition: transform .15s; width: 16px; height: 16px; }
+  details.log[open] summary .chev { transform: rotate(90deg); }
+  details.log summary .date { color: var(--muted); font-size: 12.5px; font-variant-numeric: tabular-nums; }
+  details.log summary strong { flex: 1 1 200px; font-weight: 500; }
+  details.log .body { padding: 6px 18px 18px 44px; border-top: 1px solid var(--border); }
+  details.log .body h4 { font-size: 12.5px; font-weight: 500; color: var(--muted); margin: 14px 0 4px; }
+  details.log .body p, details.log .body ul { margin: 0; font-size: 13.5px; color: var(--fg-2); }
+  details.log .body .table-wrap { margin-top: 4px; }
+
+  .filter { display: inline-flex; background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 3px; gap: 2px; }
+  .filter button {
+    background: none; border: 0; border-radius: 7px; padding: 6px 12px; color: var(--muted);
+    font: inherit; font-size: 13px; cursor: pointer; min-height: 32px;
+  }
+  .filter button[aria-pressed="true"] { background: var(--active); color: var(--fg); }
+
+  footer { color: var(--muted); font-size: 12.5px; border-top: 1px solid var(--border); padding-top: 16px; }
+
+  /* ===== 3D 模型 ===== */
+  .m3d { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 16px; }
+  .m3d-view { position: relative; padding: 0; overflow: hidden; }
+  .m3d-canvas { display: block; width: 100%; height: 620px; touch-action: none; cursor: grab; }
+  .m3d-canvas.pick { cursor: pointer; }
+  .m3d-bar {
+    position: absolute; top: 12px; left: 12px; right: 12px; display: flex; gap: 8px; flex-wrap: wrap; align-items: center;
+    pointer-events: none;
+  }
+  .m3d-bar > * { pointer-events: auto; }
+  .m3d-bar .filter { background: var(--card-2); }
+  .m3d-bar .icon-btn { height: 34px; background: var(--card-2); }
+  .m3d-bar .icon-btn[aria-pressed="true"] { background: var(--active); color: var(--fg); border-color: var(--border-strong); }
+  .m3d-explode { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--fg-2); background: var(--card-2);
+    border: 1px solid var(--border); border-radius: 10px; height: 34px; padding: 0 10px; }
+  .m3d-explode input { width: 110px; accent-color: var(--fg); }
+  .m3d-explode[hidden] { display: none; }
+  .m3d-status { position: absolute; inset: 0; display: grid; place-items: center; color: var(--muted); font-size: 14px; text-align: center; padding: 20px; }
+  .m3d-hover {
+    position: absolute; pointer-events: none; background: var(--card-2); border: 1px solid var(--border-strong); border-radius: 8px;
+    padding: 4px 9px; font-size: 12.5px; white-space: nowrap; opacity: 0; transition: opacity .1s;
+  }
+  .m3d-hover.show { opacity: 1; }
+  .m3d-legend { position: absolute; left: 12px; bottom: 12px; font-size: 12px; color: var(--muted); }
+  .m3d-side { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+  .m3d-side .card { padding: 16px 18px; }
+  .m3d-info h3 { margin: 0 0 4px; color: var(--fg); font-size: 15px; font-weight: 600; }
+  .m3d-info .sub { font-size: 12.5px; color: var(--muted); margin-bottom: 10px; display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+  .m3d-info p { margin: 0 0 10px; font-size: 13.5px; color: var(--fg-2); }
+  .m3d-list { max-height: 330px; overflow-y: auto; scrollbar-width: thin; margin: 0 -6px; }
+  .m3d-list details { border-bottom: 1px solid var(--border); }
+  .m3d-list details:last-child { border-bottom: 0; }
+  .m3d-list summary { cursor: pointer; padding: 8px 6px; font-size: 13.5px; color: var(--fg-2); display: flex; justify-content: space-between; list-style: none; }
+  .m3d-list summary::-webkit-details-marker { display: none; }
+  .m3d-list summary span { color: var(--muted); font-size: 12px; }
+  .m3d-list button {
+    display: block; width: 100%; text-align: left; background: none; border: 0; border-radius: 7px; color: var(--fg-2);
+    font: inherit; font-size: 13px; padding: 6px 8px 6px 14px; cursor: pointer;
+  }
+  .m3d-list button:hover { background: var(--hover); color: var(--fg); }
+  .m3d-list button.sel { background: var(--active); color: var(--fg); font-weight: 500; }
+  .m3d-flow { margin-top: 16px; }
+  .m3d-flow[hidden] { display: none; }
+  .flow-steps { display: flex; gap: 6px; align-items: stretch; overflow-x: auto; padding-bottom: 4px; scrollbar-width: thin; }
+  .flow-steps button {
+    flex: 1 0 130px; text-align: left; background: var(--card); border: 1px solid var(--border); border-radius: 10px;
+    padding: 10px 12px; color: var(--fg-2); font: inherit; font-size: 13px; cursor: pointer; position: relative;
+  }
+  .flow-steps button small { display: block; color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+  .flow-steps button[aria-current="step"] { border-color: var(--fg); color: var(--fg); background: var(--card-2); }
+  .flow-steps .arrow { display: grid; place-items: center; color: var(--muted); flex: none; }
+  .flow-ctrl { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; align-items: center; }
+  .flow-ctrl .icon-btn[aria-pressed="true"] { background: var(--active); color: var(--fg); }
+  .flow-detail { margin-top: 12px; }
+  .flow-detail h4 { margin: 0 0 4px; font-size: 15px; font-weight: 600; }
+  .flow-detail .alt { font-size: 12.5px; color: var(--muted); margin-bottom: 8px; font-variant-numeric: tabular-nums; }
+  @media (max-width: 1100px) { .m3d { grid-template-columns: minmax(0, 1fr); } .m3d-canvas { height: 520px; } }
+  @media (max-width: 600px) { .m3d-canvas { height: 440px; } .m3d-explode input { width: 80px; } }
+
+  /* ===== 手機 ===== */
+  .mobile-bar { display: none; }
+  @media (max-width: 900px) {
+    .layout { grid-template-columns: minmax(0, 1fr); }
+    .side {
+      position: fixed; inset: 0 auto 0 0; width: min(85vw, 300px); z-index: 30;
+      transform: translateX(-100%); transition: transform .2s ease;
+    }
+    body.nav-open .side { transform: none; box-shadow: 0 0 0 100vmax rgba(0,0,0,.5); }
+    .mobile-bar {
+      position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: 10px;
+      padding: 10px 16px; background: var(--panel); border-bottom: 1px solid var(--border);
+    }
+    .mobile-bar .icon-btn { width: 40px; padding: 0; }
+    main { padding: 20px 16px 64px; }
+    html { scroll-padding-top: 76px; }
+    .card { padding: 18px; }
+    .card .table-wrap { margin: 0 -18px -18px; }
+    details.log .body { padding-left: 18px; }
+  }
+  @media print {
+    .side, .mobile-bar, .icon-btn, .filter { display: none !important; }
+    .layout { display: block; }
+    details.log { break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+
+<!-- 圖示（線條風格），用 <use href="#i-名稱"> 引用 -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></symbol>
+  <symbol id="i-flag" viewBox="0 0 24 24"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><path d="M4 22v-7"/></symbol>
+  <symbol id="i-cal" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></symbol>
+  <symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 2 10 5-10 5L2 7z"/><path d="m2 17 10 5 10-5"/><path d="m2 12 10 5 10-5"/></symbol>
+  <symbol id="i-flask" viewBox="0 0 24 24"><path d="M9 3h6M10 3v6L4.2 19.5A1 1 0 0 0 5.1 21h13.8a1 1 0 0 0 .9-1.5L14 9V3"/><path d="M7 15h10"/></symbol>
+  <symbol id="i-rocket" viewBox="0 0 24 24"><path d="M4.5 16.5c-1.5 1.3-2 5-2 5s3.7-.5 5-2c.7-.8.7-2.1-.1-2.9a2.2 2.2 0 0 0-2.9-.1z"/><path d="m12 15-3-3a22 22 0 0 1 2-4A12.9 12.9 0 0 1 22 2c0 2.7-.8 7.5-6 11a22.4 22.4 0 0 1-4 2z"/><path d="M9 12H4s.6-3 2-4c1.6-1.1 5 0 5 0M12 15v5s3-.6 4-2c1.1-1.6 0-5 0-5"/></symbol>
+  <symbol id="i-checks" viewBox="0 0 24 24"><path d="m3 17 2 2 4-4M3 7l2 2 4-4M13 6h8M13 12h8M13 18h8"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></symbol>
+  <symbol id="i-chat" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></symbol>
+  <symbol id="i-receipt" viewBox="0 0 24 24"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1z"/><path d="M16 8H8M16 12H8M13 16H8"/></symbol>
+  <symbol id="i-users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
+  <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M5.6 5.6l2.8 2.8M15.6 15.6l2.8 2.8M5.6 18.4l2.8-2.8M15.6 8.4l2.8-2.8"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></symbol>
+  <symbol id="i-print" viewBox="0 0 24 24"><path d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8h.01"/></symbol>
+  <symbol id="i-cube" viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 0 0-1-1.7l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.7l7 4a2 2 0 0 0 2 0l7-4a2 2 0 0 0 1-1.7z"/><path d="M3.3 7 12 12l8.7-5M12 22V12"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="m6 4 14 8-14 8z"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><path d="M7 4h3v16H7zM14 4h3v16h-3z"/></symbol>
+  <symbol id="i-reset" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></symbol>
+  <symbol id="i-left" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
+</svg>
+
+<div class="mobile-bar">
+  <button class="icon-btn" id="menuBtn" type="button" aria-label="開啟選單" aria-expanded="false"><svg class="i"><use href="#i-menu"/></svg></button>
+  <div class="logo"><div class="logo-mark"><svg class="i"><use href="#i-rocket"/></svg></div>2027 台灣盃</div>
+</div>
+
+<div class="layout">
+
+<!-- ===== 側欄 ===== -->
+<aside class="side" id="side">
+  <div class="side-head">
+    <div class="logo">
+      <div class="logo-mark"><svg class="i"><use href="#i-rocket"/></svg></div>
+      <div>2027 台灣盃<small>任務紀錄</small></div>
+    </div>
+  </div>
+
+  <label class="search">
+    <svg class="i"><use href="#i-search"/></svg>
+    <input id="navSearch" type="search" placeholder="搜尋頁面…" aria-label="搜尋頁面">
+    <span class="kbd" aria-hidden="true"><span>Ctrl</span><span>K</span></span>
+  </label>
+
+  <nav class="nav" aria-label="頁面導覽">
+    <div class="nav-group">任務</div>
+    <ul>
+      <li><a href="#overview"><svg class="i"><use href="#i-grid"/></svg>總覽</a></li>
+      <li><a href="#competition"><svg class="i"><use href="#i-flag"/></svg>比賽資訊</a></li>
+      <li><a href="#schedule"><svg class="i"><use href="#i-cal"/></svg>時程與繳交</a></li>
+    </ul>
+    <div class="nav-group">工程紀錄</div>
+    <ul>
+      <li><a href="#design"><svg class="i"><use href="#i-layers"/></svg>設計紀錄</a></li>
+      <li><a href="#model"><svg class="i"><use href="#i-cube"/></svg>3D 模型與開傘流程</a></li>
+      <li><a href="#tests"><svg class="i"><use href="#i-flask"/></svg>測試紀錄</a></li>
+      <li><a href="#launch"><svg class="i"><use href="#i-rocket"/></svg>發射紀錄</a></li>
+      <li><a href="#checklists"><svg class="i"><use href="#i-checks"/></svg>檢查表</a></li>
+      <li><a href="#issues"><svg class="i"><use href="#i-alert"/></svg>問題與教訓</a></li>
+    </ul>
+    <div class="nav-group">團隊事務</div>
+    <ul>
+      <li><a href="#meetings"><svg class="i"><use href="#i-chat"/></svg>會議紀錄</a></li>
+      <li><a href="#budget"><svg class="i"><use href="#i-receipt"/></svg>採購預算</a></li>
+      <li><a href="#team"><svg class="i"><use href="#i-users"/></svg>團隊</a></li>
+    </ul>
+    <div class="nav-empty" id="navEmpty" hidden>找不到符合的頁面</div>
+  </nav>
+
+  <div class="whats-new">
+    <div class="t"><svg class="i"><use href="#i-spark"/></svg>最近更新</div>
+    <ul>
+      <li>T-002 彈射測試紀錄</li>
+      <li>航電艙 v0.x</li>
+      <li>規則 v○.○ 摘要</li>
+    </ul>
+  </div>
+  <div class="side-foot">
+    <button class="icon-btn" id="themeBtn" type="button"><svg class="i"><use href="#i-moon"/></svg>深淺色</button>
+    <button class="icon-btn" type="button" onclick="window.print()"><svg class="i"><use href="#i-print"/></svg>列印</button>
+  </div>
+</aside>
+
+<main>
+
+<!-- ===== 總覽 ===== -->
+<section id="overview">
+  <div class="page-head">
+    <h1>總覽</h1>
+    <span class="lead" style="margin:0">最後更新 YYYY-MM-DD · 內容皆為範例</span>
+  </div>
+
+  <div class="grid kpis">
+    <div class="card">
+      <div class="kpi-top">距離發射日 <span class="delta flat" id="launchDateText">—</span></div>
+      <div class="kpi-val" id="countdown">—</div>
+    </div>
+    <div class="card">
+      <div class="kpi-top">下一個繳交 <span class="delta down">剩 ○ 天</span></div>
+      <div class="kpi-val sm">初步設計報告<span class="kpi-sub">負責人 ○○○</span></div>
+    </div>
+    <div class="card">
+      <div class="kpi-top">未結案問題 <span class="delta down">1 項影響發射</span></div>
+      <div class="kpi-val"><span id="openIssues">—</span><span class="kpi-sub"><b class="down">+1</b> 本週新增</span></div>
+    </div>
+    <div class="card">
+      <div class="kpi-top">里程碑 <span class="delta up" id="msPct">—</span></div>
+      <div class="kpi-val" id="msText">—</div>
+      <div class="bar" aria-hidden="true"><span id="msBar" style="width:0"></span></div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:16px">
+    <div class="chart-head">
+      <div>
+        <div class="chart-title">累計測試次數（地面測試 + 試射）<svg class="i" style="width:14px;height:14px;color:var(--muted)" aria-label="範例資料"><use href="#i-info"/></svg></div>
+        <div class="chart-big" id="chartTotal">—</div>
+      </div>
+      <span class="delta up" id="chartDelta">—</span>
+    </div>
+    <div class="chart-wrap" id="chartWrap">
+      <svg id="chart" role="img" aria-label="累計測試次數折線圖，可用左右方向鍵逐點查看" tabindex="0"></svg>
+      <div class="tip" id="tip"><div class="d"></div><div class="v"><i></i>累計次數<b></b></div></div>
+    </div>
+    <details class="chart-table">
+      <summary>以表格檢視</summary>
+      <div class="table-wrap" style="margin-top:10px"><table><thead><tr><th>日期</th><th>累計次數</th></tr></thead><tbody id="chartRows"></tbody></table></div>
+    </details>
+  </div>
+
+  <div class="grid-2" style="margin-top:16px">
+    <div class="card">
+      <h3>問題追蹤</h3>
+      <div class="tabs" role="tablist" aria-label="問題分類">
+        <button role="tab" aria-selected="true" data-src="all">全部</button>
+        <button role="tab" aria-selected="false" data-src="T">測試</button>
+        <button role="tab" aria-selected="false" data-src="F">發射</button>
+      </div>
+      <div class="seg" id="issueSeg" aria-hidden="true"><span></span><span></span><span></span></div>
+      <div class="tiles">
+        <div class="tile"><div class="l">已結案</div><div class="n" id="tClosed">0<small>項</small></div></div>
+        <div class="tile"><div class="l">處理中</div><div class="n" id="tOpen">0<small>項</small></div></div>
+        <div class="tile"><div class="l">影響發射</div><div class="n" id="tBlock">0<small>項</small></div></div>
+      </div>
+    </div>
+    <div class="card">
+      <h3>近期動態</h3>
+      <ul class="feed">
+        <li><span class="tag info">測試</span><span>回收系統彈射測試 T-002</span><span class="when">MM-DD</span></li>
+        <li><span class="tag">設計</span><span>航電艙更新至 v0.x</span><span class="when">MM-DD</span></li>
+        <li><span class="tag warn">繳交</span><span>報名資料送出</span><span class="when">MM-DD</span></li>
+        <li><span class="tag">會議</span><span>第 ○ 次全隊會議</span><span class="when">MM-DD</span></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 比賽資訊 ===== -->
+<section id="competition">
+  <div class="sec-head"><h2>比賽資訊</h2><p class="lead">規則以主辦單位最新公告為準，這裡只放摘要與連結。</p></div>
+  <div class="grid-2">
+    <div class="card">
+      <h3>基本資料</h3>
+      <dl class="kv">
+        <dt>賽事</dt><dd>2027 台灣盃（填入正式名稱）</dd>
+        <dt>組別</dt><dd>○○組</dd>
+        <dt>主辦單位</dt><dd>○○○</dd>
+        <dt>發射場地</dt><dd>○○○</dd>
+        <dt>規則版本</dt><dd>v○.○（YYYY-MM-DD 公告）</dd>
+        <dt>官方連結</dt><dd><a href="#">規則文件</a> · <a href="#">公告頁</a></dd>
+      </dl>
+    </div>
+    <div class="card">
+      <h3>規則重點</h3>
+      <ul class="plain">
+        <li>任務目標：○○○</li>
+        <li>尺寸／重量限制：○○○</li>
+        <li>回收要求：○○○</li>
+        <li>必須繳交的資料：○○○</li>
+        <li>評分項目與比重：○○○</li>
+      </ul>
+    </div>
+  </div>
+  <div class="card" style="margin-top:16px">
+    <h3>規則變更紀錄</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>日期</th><th>版本</th><th>變更內容</th><th>對我們的影響</th></tr></thead>
+        <tbody><tr><td class="num">YYYY-MM-DD</td><td>v○.○</td><td>○○○</td><td>○○○</td></tr></tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 時程 ===== -->
+<section id="schedule">
+  <div class="sec-head"><h2>時程與繳交</h2><p class="lead">里程碑標上 done（完成）或 next（下一個），總覽會自動計算進度。</p></div>
+  <div class="grid-2" style="grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr))">
+    <div class="card">
+      <h3>里程碑</h3>
+      <ul class="timeline" id="milestones">
+        <li class="done"><div class="date">YYYY-MM-DD</div>報名</li>
+        <li class="next"><div class="date">YYYY-MM-DD</div>初步設計報告</li>
+        <li><div class="date">YYYY-MM-DD</div>關鍵設計審查</li>
+        <li><div class="date">YYYY-MM-DD</div>系統整合測試</li>
+        <li><div class="date">YYYY-MM-DD</div>飛行準備審查</li>
+        <li><div class="date">YYYY-MM-DD</div>發射日</li>
+        <li><div class="date">YYYY-MM-DD</div>賽後報告</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>繳交文件</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>文件</th><th>期限</th><th>負責人</th><th>狀態</th><th>審查意見</th></tr></thead>
+          <tbody>
+            <tr><td>報名表</td><td class="num">YYYY-MM-DD</td><td>○○○</td><td><span class="tag ok">已繳交</span></td><td>—</td></tr>
+            <tr><td>初步設計報告</td><td class="num">YYYY-MM-DD</td><td>○○○</td><td><span class="tag warn">審閱中</span></td><td>—</td></tr>
+            <tr><td>關鍵設計報告</td><td class="num">YYYY-MM-DD</td><td>○○○</td><td><span class="tag">草稿</span></td><td>—</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 設計 ===== -->
+<section id="design">
+  <div class="sec-head"><h2>設計紀錄</h2></div>
+  <p class="note"><svg class="i"><use href="#i-info"/></svg>設計文件與 CAD 以 GitHub repo 為準，這裡只放摘要與連結，不要複製內容，以免兩邊版本對不上。</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>子系統</th><th>目前版本</th><th>負責人</th><th>最近的決策</th><th>連結</th></tr></thead>
+      <tbody>
+        <tr><td>結構／機身</td><td class="num">v○.○</td><td>○○○</td><td>○○○</td><td><a href="#">repo</a></td></tr>
+        <tr><td>航電</td><td class="num">v○.○</td><td>○○○</td><td>○○○</td><td><a href="#">repo</a></td></tr>
+        <tr><td>回收系統</td><td class="num">v○.○</td><td>○○○</td><td>○○○</td><td><a href="#">repo</a></td></tr>
+        <tr><td>推進</td><td class="num">v○.○</td><td>○○○</td><td>○○○</td><td><a href="#">repo</a></td></tr>
+        <tr><td>地面站</td><td class="num">v○.○</td><td>○○○</td><td>○○○</td><td><a href="#">repo</a></td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ===== 3D 模型 ===== -->
+<section id="model">
+  <div class="sec-head">
+    <h2>3D 模型與開傘流程</h2>
+    <p class="lead">全箭 = 箭體 溯芎 v1（結構組）＋ 航電艙 avbay v0.12。拖曳旋轉、滾輪縮放、右鍵平移，點零件看說明。</p>
+  </div>
+  <p class="note"><svg class="i"><use href="#i-info"/></svg>模型由 SOLIDWORKS 組合件匯出，尺寸仍是概念設計。傘、束帶、割繩器、分離火藥與吊繩在 CAD 中沒有建模，畫面上標「示意」的部分只表示位置與動作，不代表實際尺寸。開傘流程裡的高度與速度是估計值。</p>
+
+  <div class="m3d">
+    <div class="card m3d-view">
+      <canvas class="m3d-canvas" id="m3dCanvas" aria-label="全箭 3D 模型，可旋轉並點選零件"></canvas>
+      <div class="m3d-status" id="m3dStatus">捲動到這裡時載入 3D 模型…</div>
+      <div class="m3d-bar">
+        <div class="filter" role="group" aria-label="檢視模式">
+          <button type="button" aria-pressed="true" data-mode="struct">結構檢視</button>
+          <button type="button" aria-pressed="false" data-mode="flow">開傘流程</button>
+        </div>
+        <button class="icon-btn" type="button" id="m3dXray" aria-pressed="false">透視外殼</button>
+        <label class="m3d-explode" id="m3dExplodeWrap">爆炸圖 <input type="range" id="m3dExplode" min="0" max="1" step="0.01" value="0" aria-label="爆炸圖展開程度"></label>
+        <button class="icon-btn" type="button" id="m3dReset"><svg class="i"><use href="#i-reset"/></svg>重設視角</button>
+      </div>
+      <div class="m3d-hover" id="m3dHover"></div>
+      <div class="m3d-legend" id="m3dLegend"></div>
+    </div>
+
+    <div class="m3d-side">
+      <div class="card m3d-info" id="m3dInfo" aria-live="polite">
+        <h3>點選零件</h3>
+        <p>在模型上點任一零件，或從下方清單選擇。</p>
+      </div>
+      <div class="card">
+        <h3 style="margin-bottom:6px">零件清單</h3>
+        <div class="m3d-list" id="m3dList"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card m3d-flow" id="m3dFlow" hidden>
+    <h3>開傘流程圖（單一分離面：鼻錐與箭身之間）</h3>
+    <div class="flow-steps" id="flowSteps"></div>
+    <div class="flow-ctrl">
+      <button class="icon-btn" type="button" id="flowPrev"><svg class="i"><use href="#i-left"/></svg>上一步</button>
+      <button class="icon-btn" type="button" id="flowPlay" aria-pressed="false"><svg class="i"><use href="#i-play"/></svg><span>自動播放</span></button>
+      <button class="icon-btn" type="button" id="flowNext">下一步<svg class="i"><use href="#i-chev"/></svg></button>
+    </div>
+    <div class="flow-detail" id="flowDetail" aria-live="polite"></div>
+  </div>
+</section>
+
+<!-- ===== 測試 ===== -->
+<section id="tests">
+  <div class="sec-head">
+    <h2>測試紀錄</h2>
+    <div class="filter" role="group" aria-label="篩選測試結果">
+      <button type="button" aria-pressed="true" data-filter="all">全部</button>
+      <button type="button" aria-pressed="false" data-filter="pass">通過</button>
+      <button type="button" aria-pressed="false" data-filter="fail">未通過</button>
+    </div>
+  </div>
+  <p class="note"><svg class="i"><use href="#i-alert"/></svg>每筆標明測試層級（桌面／地面／系統／試射）。「通過」只代表這一次測試的條件，不等於可以上場發射。</p>
+
+  <!-- 複製一整個 <details> 就是新增一筆；data-result 填 pass 或 fail -->
+  <details class="log" data-result="pass" open>
+    <summary>
+      <svg class="i chev"><use href="#i-chev"/></svg>
+      <span class="date">YYYY-MM-DD</span>
+      <strong>T-001 航電地面功能測試</strong>
+      <span class="tag info">地面測試</span>
+      <span class="tag ok">通過</span>
+    </summary>
+    <div class="body">
+      <h4>目的</h4><p>○○○</p>
+      <h4>受測對象與版本</h4><p>硬體 v○.○ / 韌體 commit ○○○○○○○</p>
+      <h4>配置與步驟</h4><ul><li>○○○</li><li>○○○</li></ul>
+      <h4>結果</h4><p>○○○</p>
+      <h4>數據與照片</h4><p><a href="#">原始數據</a> · <a href="#">照片</a></p>
+      <h4>發現的問題 → 後續行動</h4><p>○○○ → 見問題 I-001</p>
+      <h4>執行／確認</h4><p>執行：○○○ · 確認：○○○</p>
+    </div>
+  </details>
+
+  <details class="log" data-result="fail">
+    <summary>
+      <svg class="i chev"><use href="#i-chev"/></svg>
+      <span class="date">YYYY-MM-DD</span>
+      <strong>T-002 回收系統彈射測試</strong>
+      <span class="tag info">地面測試</span>
+      <span class="tag bad">未通過</span>
+    </summary>
+    <div class="body">
+      <h4>目的</h4><p>○○○</p>
+      <h4>結果</h4><p>○○○</p>
+      <h4>發現的問題 → 後續行動</h4><p>○○○</p>
+    </div>
+  </details>
+</section>
+
+<!-- ===== 發射 ===== -->
+<section id="launch">
+  <div class="sec-head"><h2>發射紀錄</h2><p class="lead">試射與正式比賽都記在這裡。</p></div>
+  <details class="log" open>
+    <summary>
+      <svg class="i chev"><use href="#i-chev"/></svg>
+      <span class="date">YYYY-MM-DD</span>
+      <strong>F-001 試射（○○場地）</strong>
+      <span class="tag">試射</span>
+      <span class="tag warn">部分成功</span>
+    </summary>
+    <div class="body">
+      <div class="grid" style="margin-top:6px">
+        <div>
+          <h4>當日條件</h4>
+          <dl class="kv">
+            <dt>天氣</dt><dd>○○</dd>
+            <dt>地面風速</dt><dd>○ m/s</dd>
+            <dt>起飛重量</dt><dd>○ kg</dd>
+            <dt>發動機</dt><dd>○○○</dd>
+            <dt>配置版本</dt><dd>○○○</dd>
+          </dl>
+        </div>
+        <div>
+          <h4>飛行數據（實測 / 模擬）</h4>
+          <dl class="kv">
+            <dt>遠地點</dt><dd>○ m / ○ m</dd>
+            <dt>最大速度</dt><dd>○ m/s / ○ m/s</dd>
+            <dt>主傘開啟</dt><dd>T+○ s</dd>
+            <dt>落地</dt><dd>T+○ s</dd>
+          </dl>
+        </div>
+      </div>
+      <h4>時間軸</h4>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>時間</th><th>事件</th><th>備註</th></tr></thead>
+          <tbody>
+            <tr><td class="num">hh:mm</td><td>抵達場地、開始組裝</td><td></td></tr>
+            <tr><td class="num">hh:mm</td><td>完成發射前檢查</td><td></td></tr>
+            <tr><td class="num">hh:mm</td><td>點火</td><td></td></tr>
+            <tr><td class="num">hh:mm</td><td>回收完成</td><td></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <h4>回收與損壞狀況</h4><p>○○○</p>
+      <h4>異常事件</h4><p>○○○ → 見問題 I-002</p>
+      <h4>資料</h4><p><a href="#">飛行數據</a> · <a href="#">影片</a> · <a href="#">照片</a></p>
+    </div>
+  </details>
+</section>
+
+<!-- ===== 檢查表 ===== -->
+<section id="checklists">
+  <div class="sec-head"><h2>檢查表</h2><p class="lead">勾選只存在這台電腦的瀏覽器，正式紀錄請另外存檔或拍照。</p></div>
+  <div class="grid">
+    <div class="card" data-checklist="pack">
+      <div class="check-head"><h3>出發前器材清點</h3><span class="check-count"></span></div>
+      <div class="bar"><span style="width:0"></span></div>
+      <ul class="checklist" style="margin-top:8px">
+        <li><label><input type="checkbox"><span>火箭本體與各段</span></label></li>
+        <li><label><input type="checkbox"><span>航電模組與備用電池</span></label></li>
+        <li><label><input type="checkbox"><span>地面站電腦與天線</span></label></li>
+        <li><label><input type="checkbox"><span>工具箱與耗材</span></label></li>
+        <li><label><input type="checkbox"><span>紙本檢查表與文件</span></label></li>
+      </ul>
+      <button class="icon-btn" type="button" data-reset style="margin-top:10px">清除勾選</button>
+    </div>
+    <div class="card" data-checklist="prelaunch">
+      <div class="check-head"><h3>發射前檢查</h3><span class="check-count"></span></div>
+      <div class="bar"><span style="width:0"></span></div>
+      <ul class="checklist" style="margin-top:8px">
+        <li><label><input type="checkbox"><span>航電開機、自我檢查正常</span></label></li>
+        <li><label><input type="checkbox"><span>地面站收到遙測</span></label></li>
+        <li><label><input type="checkbox"><span>回收系統安裝與確認</span></label></li>
+        <li><label><input type="checkbox"><span>重心位置確認</span></label></li>
+        <li><label><input type="checkbox"><span>場地安全官放行</span></label></li>
+      </ul>
+      <button class="icon-btn" type="button" data-reset style="margin-top:10px">清除勾選</button>
+    </div>
+    <div class="card" data-checklist="recovery">
+      <div class="check-head"><h3>回收後檢查</h3><span class="check-count"></span></div>
+      <div class="bar"><span style="width:0"></span></div>
+      <ul class="checklist" style="margin-top:8px">
+        <li><label><input type="checkbox"><span>拍照記錄落地狀態</span></label></li>
+        <li><label><input type="checkbox"><span>航電斷電並下載數據</span></label></li>
+        <li><label><input type="checkbox"><span>檢查結構損壞</span></label></li>
+        <li><label><input type="checkbox"><span>數據備份到兩個地方</span></label></li>
+      </ul>
+      <button class="icon-btn" type="button" data-reset style="margin-top:10px">清除勾選</button>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 問題 ===== -->
+<section id="issues">
+  <div class="sec-head"><h2>問題與經驗教訓</h2><p class="lead">狀態欄的 data-status 填 open／block／closed，總覽會自動統計。</p></div>
+  <div class="table-wrap">
+    <table id="issueTable">
+      <thead><tr><th>編號</th><th>問題</th><th>來源</th><th>原因</th><th>處理方式</th><th>負責人</th><th>狀態</th></tr></thead>
+      <tbody>
+        <tr><td class="num">I-001</td><td>○○○</td><td>T-001</td><td>○○○</td><td>○○○</td><td>○○○</td><td data-status="open"><span class="tag warn">處理中</span></td></tr>
+        <tr><td class="num">I-002</td><td>○○○</td><td>F-001</td><td>調查中</td><td>—</td><td>○○○</td><td data-status="block"><span class="tag bad">影響發射</span></td></tr>
+        <tr><td class="num">I-003</td><td>○○○</td><td>會議</td><td>○○○</td><td>○○○</td><td>○○○</td><td data-status="open"><span class="tag warn">處理中</span></td></tr>
+        <tr><td class="num">I-004</td><td>○○○</td><td>T-002</td><td>○○○</td><td>○○○</td><td>○○○</td><td data-status="closed"><span class="tag ok">已結案</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="card" style="margin-top:16px">
+    <h3>經驗教訓（留給下一屆）</h3>
+    <ul class="plain"><li>○○○</li><li>○○○</li></ul>
+  </div>
+</section>
+
+<!-- ===== 會議 ===== -->
+<section id="meetings">
+  <div class="sec-head"><h2>會議紀錄</h2></div>
+  <details class="log">
+    <summary>
+      <svg class="i chev"><use href="#i-chev"/></svg>
+      <span class="date">YYYY-MM-DD</span>
+      <strong>第 ○ 次全隊會議</strong>
+      <span class="tag">會議</span>
+    </summary>
+    <div class="body">
+      <h4>出席</h4><p>○○○、○○○</p>
+      <h4>討論事項</h4><ul><li>○○○</li></ul>
+      <h4>決議</h4><ul><li>○○○</li></ul>
+      <h4>待辦</h4><ul><li>○○○ — 負責人 ○○○，期限 YYYY-MM-DD</li></ul>
+    </div>
+  </details>
+</section>
+
+<!-- ===== 採購 ===== -->
+<section id="budget">
+  <div class="sec-head"><h2>採購與預算</h2></div>
+  <div class="grid" style="margin-bottom:16px">
+    <div class="card"><div class="kpi-top">總預算</div><div class="kpi-val" id="total">—</div></div>
+    <div class="card"><div class="kpi-top">已支出 <span class="delta flat" id="spentPct">—</span></div><div class="kpi-val" id="spent">—</div>
+      <div class="bar"><span id="spentBar" style="width:0"></span></div></div>
+    <div class="card"><div class="kpi-top">剩餘</div><div class="kpi-val" id="remain">—</div></div>
+  </div>
+  <div class="table-wrap">
+    <table id="purchases">
+      <thead><tr><th>日期</th><th>品項</th><th>子系統</th><th>數量</th><th>金額（NT$）</th><th>經手人</th><th>單據</th></tr></thead>
+      <tbody>
+        <tr><td class="num">YYYY-MM-DD</td><td>○○○</td><td>航電</td><td class="num">1</td><td class="num" data-amount>0</td><td>○○○</td><td><a href="#">連結</a></td></tr>
+        <tr><td class="num">YYYY-MM-DD</td><td>○○○</td><td>結構</td><td class="num">1</td><td class="num" data-amount>0</td><td>○○○</td><td><a href="#">連結</a></td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ===== 團隊 ===== -->
+<section id="team">
+  <div class="sec-head"><h2>團隊</h2><p class="lead">網站要公開的話，請拿掉聯絡方式和預算兩區。</p></div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>姓名</th><th>角色</th><th>負責範圍</th><th>聯絡方式</th></tr></thead>
+      <tbody>
+        <tr><td>○○○</td><td>隊長</td><td>整體規劃、對外聯絡</td><td>○○○</td></tr>
+        <tr><td>○○○</td><td>航電</td><td>○○○</td><td>○○○</td></tr>
+        <tr><td>○○○</td><td>結構</td><td>○○○</td><td>○○○</td></tr>
+        <tr><td>○○○</td><td>回收</td><td>○○○</td><td>○○○</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<footer>2027RTC · 本頁為任務紀錄，不代表硬體、韌體或飛行準備度已經驗證。</footer>
+</main>
+</div>
+
+<script>
+  /* ===== 設定：改成實際資料（目前都是範例值） ===== */
+  const CONFIG = {
+    launchDate: "2027-07-01",   // 發射日 (YYYY-MM-DD)
+    totalBudget: 0,             // 總預算（NT$）
+    // 累計測試次數：每次新增測試就加一個點
+    activity: [
+      { date: "01-05", value: 1 }, { date: "01-12", value: 2 }, { date: "01-19", value: 2 },
+      { date: "01-26", value: 4 }, { date: "02-02", value: 5 }, { date: "02-09", value: 7 },
+      { date: "02-16", value: 8 }, { date: "02-23", value: 8 }, { date: "03-02", value: 11 },
+      { date: "03-09", value: 13 }, { date: "03-16", value: 14 }, { date: "03-23", value: 17 }
+    ]
+  };
+
+  const $ = s => document.querySelector(s);
+  const $$ = s => [...document.querySelectorAll(s)];
+  const store = {
+    get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } },
+    set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+  };
+  const fmt = n => "NT$ " + n.toLocaleString("zh-TW");
+
+  // 倒數
+  (function () {
+    const t = new Date(CONFIG.launchDate + "T00:00:00");
+    if (isNaN(t)) return;
+    const days = Math.ceil((t - new Date()) / 86400000);
+    $("#countdown").innerHTML = days >= 0 ? days + '<span class="kpi-sub">天</span>' : "已結束";
+    $("#launchDateText").textContent = CONFIG.launchDate;
+  })();
+
+  // 里程碑
+  (function () {
+    const all = $$("#milestones li").length, done = $$("#milestones li.done").length;
+    const pct = all ? Math.round(done / all * 100) : 0;
+    $("#msText").innerHTML = done + '<span class="kpi-sub">/ ' + all + ' 完成</span>';
+    $("#msPct").textContent = pct + "%";
+    $("#msBar").style.width = pct + "%";
+  })();
+
+  // 問題統計（可依來源切換）
+  (function () {
+    const rows = $$("#issueTable tbody tr").map(tr => ({
+      src: tr.children[2].textContent.trim(),
+      status: tr.querySelector("[data-status]")?.dataset.status
+    }));
+    $("#openIssues").textContent = rows.filter(r => r.status !== "closed").length;
+    function render(src) {
+      const list = rows.filter(r => src === "all" || r.src.startsWith(src));
+      const c = s => list.filter(r => r.status === s).length;
+      const closed = c("closed"), open = c("open"), block = c("block");
+      $("#tClosed").innerHTML = closed + "<small>項</small>";
+      $("#tOpen").innerHTML = open + "<small>項</small>";
+      $("#tBlock").innerHTML = block + "<small>項</small>";
+      const seg = $("#issueSeg").children;
+      [closed, open, block].forEach((v, i) => (seg[i].style.flexGrow = v || 0.001));
+    }
+    $$(".tabs [role=tab]").forEach(b => b.addEventListener("click", () => {
+      $$(".tabs [role=tab]").forEach(x => x.setAttribute("aria-selected", x === b));
+      render(b.dataset.src);
+    }));
+    render("all");
+  })();
+
+  // 預算
+  (function () {
+    let spent = 0;
+    $$("#purchases [data-amount]").forEach(td => (spent += Number(td.textContent.replace(/[^\d.-]/g, "")) || 0));
+    const total = CONFIG.totalBudget;
+    $("#total").textContent = fmt(total);
+    $("#spent").textContent = fmt(spent);
+    $("#remain").textContent = fmt(total - spent);
+    const pct = total ? Math.min(100, Math.round(spent / total * 100)) : 0;
+    $("#spentPct").textContent = pct + "%";
+    $("#spentBar").style.width = pct + "%";
+  })();
+
+  // 測試篩選
+  $$(".filter button").forEach(b => b.addEventListener("click", () => {
+    $$(".filter button").forEach(x => x.setAttribute("aria-pressed", x === b));
+    $$("#tests details.log").forEach(d => (d.hidden = b.dataset.filter !== "all" && d.dataset.result !== b.dataset.filter));
+  }));
+
+  // 檢查表
+  $$("[data-checklist]").forEach(card => {
+    const key = "rtc-check-" + card.dataset.checklist;
+    const boxes = card.querySelectorAll("input[type=checkbox]");
+    const saved = store.get(key) || [];
+    const update = () => {
+      const n = [...boxes].filter(b => b.checked).length;
+      card.querySelector(".check-count").textContent = n + " / " + boxes.length;
+      card.querySelector(".bar > span").style.width = (n / boxes.length * 100) + "%";
+    };
+    boxes.forEach((b, i) => {
+      b.checked = !!saved[i];
+      b.addEventListener("change", () => { store.set(key, [...boxes].map(x => x.checked)); update(); });
+    });
+    card.querySelector("[data-reset]").addEventListener("click", () => {
+      boxes.forEach(b => (b.checked = false)); store.set(key, []); update();
+    });
+    update();
+  });
+
+  // 面積圖（單一數列，滑鼠／方向鍵可查看每個點）
+  (function () {
+    const data = CONFIG.activity;
+    const svg = $("#chart"), wrap = $("#chartWrap"), tip = $("#tip");
+    if (!data.length) return;
+    const last = data[data.length - 1].value, prev = data.length > 4 ? data[data.length - 5].value : 0;
+    $("#chartTotal").innerHTML = last + '<span class="kpi-sub">次</span>';
+    $("#chartDelta").textContent = "+" + (last - prev) + " 近四週";
+    $("#chartRows").innerHTML = data.map(d => `<tr><td class="num">${d.date}</td><td class="num">${d.value}</td></tr>`).join("");
+
+    let pts = [], active = -1;
+    const NS = "http://www.w3.org/2000/svg";
+    function niceMax(v) { const step = Math.pow(10, Math.floor(Math.log10(v || 1))); return Math.ceil(v / step) * step || 1; }
+
+    function draw() {
+      const W = wrap.clientWidth, H = 260, L = 32, R = 8, T = 10, B = 28;
+      svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+      const max = niceMax(Math.max(...data.map(d => d.value)) * 1.1);
+      const x = i => L + (W - L - R) * (data.length === 1 ? 0.5 : i / (data.length - 1));
+      const y = v => T + (H - T - B) * (1 - v / max);
+      pts = data.map((d, i) => [x(i), y(d.value)]);
+      let s = `<defs><linearGradient id="fade" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="var(--fg)" stop-opacity=".22"/><stop offset="1" stop-color="var(--fg)" stop-opacity="0"/></linearGradient></defs>`;
+      for (let k = 0; k <= 4; k++) {
+        const v = max * k / 4, yy = y(v);
+        s += `<line x1="${L}" x2="${W - R}" y1="${yy}" y2="${yy}" stroke="var(--grid)" stroke-dasharray="${k ? "3 4" : ""}"/>`;
+        s += `<text x="${L - 8}" y="${yy + 4}" text-anchor="end" font-size="11" fill="var(--muted)">${Math.round(v)}</text>`;
+      }
+      const step = Math.max(1, Math.ceil(data.length / Math.max(2, Math.floor((W - L) / 70))));
+      data.forEach((d, i) => {
+        if (i % step === 0 || i === data.length - 1)
+          s += `<text class="xl" data-i="${i}" x="${x(i)}" y="${H - 6}" text-anchor="middle" font-size="11" fill="var(--muted)">${d.date}</text>`;
+      });
+      const line = pts.map((p, i) => (i ? "L" : "M") + p[0].toFixed(1) + " " + p[1].toFixed(1)).join(" ");
+      s += `<path d="${line} L${pts[pts.length - 1][0]} ${y(0)} L${pts[0][0]} ${y(0)} Z" fill="url(#fade)"/>`;
+      s += `<path d="${line}" fill="none" stroke="var(--fg)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`;
+      s += `<line id="cross" y1="${T}" y2="${y(0)}" stroke="var(--fg-2)" stroke-width="1" opacity="0"/>`;
+      s += `<circle id="dot" r="5" fill="var(--fg)" stroke="var(--card)" stroke-width="2" opacity="0"/>`;
+      svg.innerHTML = s;
+      if (active >= 0) show(active);
+    }
+
+    function show(i) {
+      active = i;
+      const [px, py] = pts[i];
+      const cross = svg.querySelector("#cross"), dot = svg.querySelector("#dot");
+      cross.setAttribute("x1", px); cross.setAttribute("x2", px); cross.setAttribute("opacity", 1);
+      dot.setAttribute("cx", px); dot.setAttribute("cy", py); dot.setAttribute("opacity", 1);
+      tip.querySelector(".d").textContent = data[i].date;
+      tip.querySelector("b").textContent = data[i].value + " 次";
+      tip.classList.add("show");
+      const tw = tip.offsetWidth, W = wrap.clientWidth;
+      let left = px + 14; if (left + tw > W) left = px - tw - 14;
+      tip.style.left = Math.max(0, left) + "px";
+      tip.style.top = Math.max(0, py - 56) + "px";
+    }
+    function hide() {
+      active = -1; tip.classList.remove("show");
+      svg.querySelector("#cross")?.setAttribute("opacity", 0);
+      svg.querySelector("#dot")?.setAttribute("opacity", 0);
+    }
+    function nearest(clientX) {
+      const r = svg.getBoundingClientRect(), mx = clientX - r.left;
+      let best = 0; pts.forEach((p, i) => { if (Math.abs(p[0] - mx) < Math.abs(pts[best][0] - mx)) best = i; });
+      return best;
+    }
+    svg.addEventListener("pointermove", e => show(nearest(e.clientX)));
+    svg.addEventListener("pointerleave", hide);
+    svg.addEventListener("blur", hide);
+    svg.addEventListener("keydown", e => {
+      if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
+        e.preventDefault();
+        const n = active < 0 ? data.length - 1 : active + (e.key === "ArrowRight" ? 1 : -1);
+        show(Math.max(0, Math.min(data.length - 1, n)));
+      } else if (e.key === "Escape") hide();
+    });
+    draw();
+    new ResizeObserver(draw).observe(wrap);
+  })();
+
+  // 側欄：目前位置、搜尋、手機選單
+  (function () {
+    const links = $$(".nav a");
+    const map = new Map(links.map(a => [a.getAttribute("href").slice(1), a]));
+    const io = new IntersectionObserver(entries => entries.forEach(e => {
+      if (e.isIntersecting) { links.forEach(a => a.classList.remove("active")); map.get(e.target.id)?.classList.add("active"); }
+    }), { rootMargin: "-15% 0px -75% 0px" });
+    $$("main section").forEach(s => io.observe(s));
+
+    const input = $("#navSearch");
+    input.addEventListener("input", () => {
+      const q = input.value.trim().toLowerCase(); let any = false;
+      links.forEach(a => { const hit = !q || a.textContent.toLowerCase().includes(q); a.parentElement.hidden = !hit; any = any || hit; });
+      $$(".nav-group").forEach(g => (g.hidden = !!q));
+      $("#navEmpty").hidden = any;
+    });
+    input.addEventListener("keydown", e => {
+      if (e.key === "Enter") { const first = links.find(a => !a.parentElement.hidden); if (first) { first.click(); input.blur(); } }
+      if (e.key === "Escape") { input.value = ""; input.dispatchEvent(new Event("input")); input.blur(); }
+    });
+    document.addEventListener("keydown", e => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") { e.preventDefault(); openNav(true); input.focus(); }
+    });
+
+    const btn = $("#menuBtn");
+    function openNav(open) { document.body.classList.toggle("nav-open", open); btn.setAttribute("aria-expanded", open); }
+    btn.addEventListener("click", () => openNav(!document.body.classList.contains("nav-open")));
+    links.forEach(a => a.addEventListener("click", () => openNav(false)));
+    document.addEventListener("click", e => {
+      if (document.body.classList.contains("nav-open") && !e.target.closest(".side") && !e.target.closest("#menuBtn")) openNav(false);
+    });
+  })();
+
+  // 深淺色
+  (function () {
+    const root = document.documentElement;
+    const saved = store.get("rtc-theme");
+    if (saved) root.dataset.theme = saved;
+    $("#themeBtn").addEventListener("click", () => {
+      root.dataset.theme = root.dataset.theme === "dark" ? "light" : "dark";
+      store.set("rtc-theme", root.dataset.theme);
+    });
+  })();
+</script>
+
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+} }
+</script>
+<script type="module">
+/* ===== 3D 模型：結構檢視與開傘流程 =====
+   模型來源：website/assets/rocket_model.js（由 website/tools/export_model.py 從 SOLIDWORKS 匯出）
+   座標：公尺，箭軸為 +Y，鼻尖朝上，噴嘴在 Y = 0。 */
+import * as THREE from "three";
+import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+
+const $ = s => document.querySelector(s);
+const canvas = $("#m3dCanvas"), statusEl = $("#m3dStatus");
+
+// ---- 零件說明（以零件檔名為鍵；尺寸單位 mm） ----
+const G = { nose: "鼻錐", av: "航電艙", body: "箭身", motor: "馬達", rec: "回收（示意）" };
+const PARTS = {
+  "NOSE_v2_a": { n: "鼻錐錐體（半邊 A）", g: G.nose, c: 0xdfe3e8, shell: true, d: "鼻錐錐體分成兩半列印後對合。鼻錐總長 480、外徑約 149.6（結構組 NOSE_v2）。" },
+  "NOSE_v2_b": { n: "鼻錐錐體（半邊 B）", g: G.nose, c: 0xd3d8de, shell: true, d: "與半邊 A 對合成錐體。" },
+  "NOSE_v2_shoulder": { n: "鼻錐肩部", g: G.nose, c: 0xc7cdd4, shell: true, d: "鼻錐底部的圓管，外徑 140、內徑 134、長 100。下段 80 插進上段箭身，是鼻錐與箭身之間唯一的分離面；上段 20 伸進錐體。原本塞在這裡的實心圓盤 NOSE_v2_base 已刪除。" },
+  "上段箭身v1": { n: "上段箭身", g: G.body, c: 0xe8e8ea, shell: true, d: "長 900、外徑 148。內部是回收艙：減速傘、用束帶綁住的主傘與吊繩。" },
+  "下段箭身v1": { n: "下段箭身", g: G.body, c: 0xdcdcde, shell: true, d: "長 1140，裝馬達與尾翼。" },
+  "尾翼v1": { n: "尾翼", g: G.body, c: 0x9aa3ad, d: "尾翼組。目前 CAD 中尾翼插片與馬達藥柱、馬達殼有干涉，待結構組確認。" },
+  "上定心鎖固環_v1": { n: "馬達上定心環", g: G.body, c: 0x8a6d3b, d: "依名稱與位置判斷為馬達上定心環。與馬達殼有少量干涉，待確認。" },
+  "定心鎖固環_v1": { n: "馬達下定心環", g: G.body, c: 0x8a6d3b, d: "依名稱與位置判斷為馬達下定心環。與噴嘴有干涉，待確認。" },
+  "10000Ns RNX-71V solid rocket motor_motor tube_v2.STEP": { n: "馬達殼", g: G.motor, c: 0x5b6470, d: "馬達模型 pioneer-10K（STEP 匯入）。原始 STEP 的出處與授權未記錄。" },
+  "10000Ns RNX-71V star fuel.STEP": { n: "藥柱（星形）", g: G.motor, c: 0xc98a2b, d: "馬達藥柱段。" },
+  "Star fuel paper tube.STEP": { n: "藥柱紙管", g: G.motor, c: 0xb9a27a, d: "包覆藥柱的紙管。" },
+  "10000Ns RNX-71V solid rocket motor_motor head_v2.STEP": { n: "馬達前封頭", g: G.motor, c: 0x4a525c, d: "馬達前端封頭。" },
+  "10000Ns RNX-71V solid rocket motor_nozzle_fox_v2.STEP": { n: "噴嘴", g: G.motor, c: 0x3d434b, d: "馬達噴嘴，位於箭尾。" },
+  "Head insulator.STEP": { n: "前端隔熱片", g: G.motor, c: 0x777777, d: "馬達前端隔熱。" },
+  "nozzle insulator.STEP": { n: "噴嘴隔熱片", g: G.motor, c: 0x777777, d: "噴嘴端隔熱。" },
+  "avbay_v0_12_bulkhead": { n: "鋁製艙壁板（含吊環）", g: G.av, c: 0xb8bcc2, metal: true, d: "承載整組航電艙，以 6 個凸耳的旋轉卡扣鎖在鼻錐肩部。底面一體的吊環綁鼻錐側吊繩；兩顆分離火藥裝在它的底面。" },
+  "avbay_v0_12_spine": { n: "中央脊柱與設備艙", g: G.av, c: 0x4b5058, d: "3D 列印。下段是電池槽，上段是中空設備艙，外側面裝高度計、GPS 板與天線支架。" },
+  "avbay_v0_12_cap": { n: "設備艙頂蓋", g: G.av, c: 0x5a6069, d: "可拆頂蓋，裝 433 MHz 與追蹤器天線、GPS 貼片。" },
+  "avbay_v0_12_pcb_outline": { n: "電路板", g: G.av, c: 0x1f7a46, d: "直徑 110 的馬蹄形板，共 5 層，層距 13.41。" },
+  "avbay_v0_12_rod_m3": { n: "M3 貫穿螺桿", g: G.av, c: 0x9aa0a8, metal: true, d: "4 支，串起電路板堆疊。" },
+  "avbay_v0_12_spacer_m3_10": { n: "底層間隔柱", g: G.av, c: 0xc9a34a, metal: true, d: "長 10，艙壁板與第一層板之間。" },
+  "avbay_v0_12_spacer_m3_stack": { n: "板間間隔柱", g: G.av, c: 0xc9a34a, metal: true, d: "長 11.81，等於 Samtec SFM／TFM 接頭插合高度。" },
+  "avbay_v0_12_nut_m3": { n: "M3 螺帽", g: G.av, c: 0x9aa0a8, metal: true, d: "壓緊電路板堆疊。" },
+  "avbay_v0_12_stack_connector_2x20": { n: "主系統板對板接頭 2×20", g: G.av, c: 0x1a1a1a, d: "Samtec SFM／TFM 佔位，+Y 臂。" },
+  "avbay_v0_12_stack_connector_2x10": { n: "備援板對板接頭 2×10", g: G.av, c: 0x1a1a1a, d: "Samtec SFM／TFM 佔位，−Y 臂。" },
+  "avbay_v0_12_cell_18650": { n: "18650 電池", g: G.av, c: 0x2f6fd6, d: "4 顆直立，兩顆一組；下層給備援、上層給主系統。" },
+  "avbay_v0_12_cell_cover": { n: "電池槽側蓋", g: G.av, c: 0xd9822b, d: "8 顆 M3 螺絲固定。" },
+  "avbay_v0_12_tracker": { n: "大會公版 GPS 追蹤器", g: G.av, c: 0x2b2b2b, d: "Rocket Beacon，36 × 57 × 106 佔位。" },
+  "avbay_v0_12_gps_board": { n: "自製 GPS 板", g: G.av, c: 0x1f7a46, d: "鎖在設備艙 −X 面。" },
+  "avbay_v0_12_altimeter": { n: "商用高度計", g: G.av, c: 0x2a6f9e, d: "自帶氣壓計與點火電路、獨立電池。開傘方案中負責點割繩器 A（自製航電點割繩器 B）。" },
+  "avbay_v0_12_alt_battery": { n: "高度計電池", g: G.av, c: 0x3a3a3a, d: "2S 300 mAh 估計佔位。" },
+  "avbay_v0_12_alt_battery_cover": { n: "高度計電池盒擋板", g: G.av, c: 0xd9822b, d: "封住電池盒開口，外側裝電源開關。" },
+  "avbay_v0_12_alt_switch": { n: "高度計電源開關", g: G.av, c: 0xb03030, d: "需在鼻錐壁開孔操作，孔位未定。" },
+  "avbay_v0_12_sma_base": { n: "SMA 座", g: G.av, c: 0xc9a34a, metal: true, d: "天線接頭。" },
+  "avbay_v0_12_ant_433": { n: "433 MHz 天線（備援遙測）", g: G.av, c: 0x111111, d: "軟質天線，長 150。" },
+  "avbay_v0_12_ant_920": { n: "920 MHz 天線（主遙測）", g: G.av, c: 0x111111, d: "掛在設備艙 −Y 面，往下垂。" },
+  "avbay_v0_12_ant_tracker": { n: "追蹤器天線", g: G.av, c: 0x111111, d: "追蹤器自帶 LoRa 天線。" },
+  "avbay_v0_12_gnss_patch": { n: "GPS 貼片天線", g: G.av, c: 0xcfc6a8, d: "自製 GPS 用，朝上。" },
+  "avbay_v0_12_ant_recovery": { n: "落海備用天線", g: G.av, c: 0x111111, d: "從 +Y 面伸出，鼻錐落海橫躺時朝上。" },
+  "avbay_v0_12_sma_recovery": { n: "落海天線 SMA 座", g: G.av, c: 0xc9a34a, metal: true, d: "穿過設備艙 +Y 牆。" },
+  "avbay_v0_12_nose_lock": { n: "鼻錐卡扣（座環、卡榫、止擋）", g: G.av, c: 0x8a5a2b, d: "列印在鼻錐肩部內。艙壁板放入後轉 25.2° 鎖定。" },
+  "avbay_v0_12_nose_lock_key": { n: "防鬆鍵", g: G.av, c: 0x777777, d: "鎖定後放進卡榫缺口，防止艙壁板轉回。" },
+  "avbay_v0_12_nose_gasket": { n: "墊片", g: G.av, c: 0x222222, d: "座環與艙壁板之間，擋彈射燃氣。" },
+  "avbay_v0_12_nose_centering_ring": { n: "上段定心環", g: G.av, c: 0x8a5a2b, d: "圍住設備艙頂部四角。" },
+  "sch_charge": { n: "分離火藥 ×2（示意）", g: G.rec, c: 0xf2a33a, d: "裝在艙壁板底面，不跨分離面。頂點時主系統先點，備援延遲 1–2 s 點第二顆。" },
+  "sch_drogue": { n: "減速傘（示意）", g: G.rec, c: 0xf06a3a, d: "放在回收艙最上方，鼻錐被推開後最先出艙，接在鼻錐側吊環附近。下降約 20–30 m/s（估計）。" },
+  "sch_main": { n: "主傘束＋割繩器 A／B（示意）", g: G.rec, c: 0xe9e2d0, d: "主傘用束帶繩圈綁住，與減速傘一起出艙；約 400 m 時割繩器切斷繩圈放出主傘。A 由商用高度計點，B 由自製航電點，任一切斷即可。導線沿短吊繩從鼻錐拉過來，不跨分離面。" },
+  "sch_cord": { n: "吊繩（示意）", g: G.rec, c: 0x9b9b9b, d: "連接箭身與鼻錐，主傘綁在靠近鼻錐那一端（建議 1 m 內）。" }
+};
+const PCB_ROLE = ["1 備援", "2 電源", "3 主系統", "4 預留", "5 通訊"];
+const stemOf = name => name.split("/").pop().replace(/-\d+$/, "");
+
+// ---- 開傘流程 ----
+const STEPS = [
+  { t: "發射台", alt: "0 m", d: "組裝完成。回收艙由上往下：減速傘、束帶綁住的主傘（帶割繩器 A／B）、吊繩。分離火藥裝在航電艙艙壁板底面。" },
+  { t: "上升", alt: "0 → 約 3400 m", d: "馬達燃燒後滑行到頂點。航電判斷點火、燃燒結束與頂點。" },
+  { t: "頂點：鼻錐彈出", alt: "約 3400 m", d: "點分離火藥，鼻錐（連同航電艙）從唯一的分離面被推開；減速傘最先出艙，主傘仍被束帶綁住，掛在靠近鼻錐的吊繩上。" },
+  { t: "減速傘下降", alt: "3400 → 400 m，約 25 m/s", d: "減速傘張開，鼻錐與箭身都掛在吊繩上。割繩器導線沿短吊繩接到主傘束，航電持續回報割繩器導通。" },
+  { t: "割繩：主傘張開", alt: "約 400 m", d: "商用高度計點割繩器 A、自製航電點割繩器 B，任一切斷束帶繩圈，主傘就放出張開。" },
+  { t: "主傘下降、著地", alt: "400 → 0 m，約 6 m/s", d: "主傘下降至地面或海面。數值為估計，實際依 OpenRocket／RocketPy 模擬與比賽規則決定。" }
+];
+
+let started = false;
+new IntersectionObserver((ents, io) => {
+  if (ents.some(e => e.isIntersecting) && !started) { started = true; io.disconnect(); boot(); }
+}, { rootMargin: "300px" }).observe(canvas);
+
+function loadModelScript() {
+  if (window.ROCKET_GLB_B64) return Promise.resolve();
+  return new Promise((ok, bad) => {
+    const s = document.createElement("script");
+    s.src = "assets/rocket_model.js"; s.onload = ok; s.onerror = () => bad(new Error("assets/rocket_model.js"));
+    document.head.appendChild(s);
+  });
+}
+
+async function boot() {
+  statusEl.textContent = "載入 3D 模型中…";
+  try { await loadModelScript(); } catch (e) { statusEl.textContent = "找不到模型檔 assets/rocket_model.js"; return; }
+  const bin = Uint8Array.from(atob(window.ROCKET_GLB_B64), ch => ch.charCodeAt(0)).buffer;
+  new GLTFLoader().parse(bin, "", gltf => { statusEl.remove(); init(gltf.scene); },
+    err => { statusEl.textContent = "模型解析失敗：" + err.message; });
+}
+
+function init(model) {
+  // ---------- 場景 ----------
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(35, 1, 0.01, 200);
+  const controls = new OrbitControls(camera, canvas);
+  controls.enableDamping = true;
+  scene.add(new THREE.HemisphereLight(0xffffff, 0x445566, 1.6));
+  const sun = new THREE.DirectionalLight(0xffffff, 1.8); sun.position.set(3, 8, 5); scene.add(sun);
+  const fill = new THREE.DirectionalLight(0xffffff, 0.6); fill.position.set(-4, 2, -3); scene.add(fill);
+  const grid = new THREE.GridHelper(16, 32, 0x666666, 0x444444);
+  grid.material.transparent = true; grid.material.opacity = 0.35; scene.add(grid);
+
+  // ---------- 分組：鼻錐段（含航電艙）／箭身段 ----------
+  const noseG = new THREE.Group(), bodyG = new THREE.Group();
+  const sub = { noseShell: new THREE.Group(), av: new THREE.Group(), upper: new THREE.Group(), lower: new THREE.Group(), motor: new THREE.Group() };
+  noseG.add(sub.noseShell, sub.av); bodyG.add(sub.upper, sub.lower, sub.motor);
+  scene.add(noseG, bodyG);
+  const pickables = [], byKey = new Map();
+  const meshes = [];
+  model.traverse(o => { if (o.isMesh) meshes.push(o); });
+  const pcbs = [];
+  for (const m of meshes) {
+    const path = m.userData.path || m.parent?.userData?.path || m.name;
+    const stem = stemOf(path);
+    const meta = PARTS[stem] || { n: stem, g: "其他", c: 0x999999, d: "" };
+    m.geometry.computeBoundingBox();
+    m.material = new THREE.MeshStandardMaterial({ color: meta.c, metalness: meta.metal ? 0.6 : 0.1, roughness: meta.metal ? 0.35 : 0.65, side: THREE.DoubleSide });
+    m.userData = { key: path, stem, meta, shell: !!meta.shell };
+    const grp = stem.startsWith("NOSE_v2") ? sub.noseShell : stem.startsWith("avbay_") ? sub.av
+      : stem.startsWith("上段箭身") ? sub.upper : meta.g === G.motor ? sub.motor : sub.lower;
+    grp.add(m);
+    pickables.push(m); byKey.set(path, [m]);
+    if (stem === "avbay_v0_12_pcb_outline") pcbs.push(m);
+  }
+  pcbs.sort((a, b) => a.geometry.boundingBox.min.y - b.geometry.boundingBox.min.y)
+    .forEach((m, i) => { m.userData.label = "電路板 層 " + (PCB_ROLE[i] || i + 1); });
+
+  // ---------- 回收裝置（示意，不在 CAD 中） ----------
+  const schMat = c => new THREE.MeshStandardMaterial({ color: c, roughness: 0.8, side: THREE.DoubleSide });
+  function schematic(stem, obj) {
+    if (!byKey.has(stem)) byKey.set(stem, []);
+    obj.traverse(o => { if (o.isMesh) { o.userData = { key: stem, stem, meta: PARTS[stem] }; pickables.push(o); byKey.get(stem).push(o); } });
+    return obj;
+  }
+  const charges = new THREE.Group();
+  for (const x of [-0.018, 0.018]) {
+    const c = new THREE.Mesh(new THREE.CylinderGeometry(0.009, 0.009, 0.012, 16), schMat(PARTS.sch_charge.c));
+    c.position.set(x, 1.914, 0.025); charges.add(c);
+  }
+  schematic("sch_charge", charges);
+  noseG.add(charges);
+  const drogPack = schematic("sch_drogue", new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.1, 24), schMat(PARTS.sch_drogue.c)));
+  const bundle = new THREE.Group();
+  bundle.add(new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, 0.34, 24), schMat(PARTS.sch_main.c)));
+  const band = new THREE.Mesh(new THREE.TorusGeometry(0.057, 0.004, 8, 32), schMat(0x333333)); band.rotation.x = Math.PI / 2; bundle.add(band);
+  for (const z of [-1, 1]) {
+    const cut = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.045, 12), schMat(0xd03030));
+    cut.position.set(0.062, 0, z * 0.02); bundle.add(cut);
+  }
+  schematic("sch_main", bundle);
+  const cordPack = schematic("sch_cord", new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 0.16, 20), schMat(PARTS.sch_cord.c)));
+  // 結構檢視中的位置（箭身段座標）
+  const PACK = { drog: new THREE.Vector3(0, 1.855, 0), main: new THREE.Vector3(0, 1.6, 0), cord: new THREE.Vector3(0, 1.3, 0) };
+  drogPack.position.copy(PACK.drog); cordPack.position.copy(PACK.cord);
+  bodyG.add(drogPack, cordPack);
+  scene.add(bundle);
+
+  // 傘：半球傘衣＋傘繩，原點在傘繩匯集點，傘衣朝 +Y
+  function canopy(R, L, color) {
+    const g = new THREE.Group();
+    const geo = new THREE.SphereGeometry(R, 24, 8, 0, Math.PI * 2, 0, Math.PI / 2.2);
+    const cols = [], pos = geo.attributes.position, c1 = new THREE.Color(color), c2 = new THREE.Color(0xf4f1ea);
+    for (let i = 0; i < pos.count; i++) {
+      const a = Math.atan2(pos.getZ(i), pos.getX(i)); const k = Math.floor(((a + Math.PI) / (Math.PI * 2)) * 12) % 2;
+      const c = k ? c1 : c2; cols.push(c.r, c.g, c.b);
+    }
+    geo.setAttribute("color", new THREE.Float32BufferAttribute(cols, 3));
+    const dome = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9, side: THREE.DoubleSide }));
+    const rimY = L + Math.cos(Math.PI / 2.2) * R;
+    dome.position.y = L; g.add(dome);
+    const lines = [], rimR = Math.sin(Math.PI / 2.2) * R;
+    for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2; lines.push(0, 0, 0, Math.cos(a) * rimR, rimY, Math.sin(a) * rimR); }
+    const lg = new THREE.BufferGeometry(); lg.setAttribute("position", new THREE.Float32BufferAttribute(lines, 3));
+    g.add(new THREE.LineSegments(lg, new THREE.LineBasicMaterial({ color: 0x9a9a9a })));
+    g.userData.top = L + R;
+    return g;
+  }
+  const drogue = schematic("sch_drogue", canopy(0.3, 0.75, 0xf06a3a));
+  const mainC = schematic("sch_main", canopy(0.9, 1.6, 0xf06a3a));
+  scene.add(drogue, mainC);
+
+  // 吊繩與火光
+  // 吊繩、減速傘吊帶、割繩器導線：每格重建的細管
+  function tube(color, r) {
+    const m = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.MeshStandardMaterial({ color, roughness: 0.8 }));
+    m.userData.r = r; m.visible = false; scene.add(m); return m;
+  }
+  function setTube(m, curve) {
+    m.geometry.dispose(); m.geometry = new THREE.TubeGeometry(curve, 24, m.userData.r, 6, false);
+  }
+  const cordLine = tube(0xd8d2c4, 0.007), drogLine = tube(0xd8d2c4, 0.005), wireLine = tube(0xe24b4a, 0.004);
+  const flash = new THREE.Mesh(new THREE.SphereGeometry(0.12, 20, 12), new THREE.MeshBasicMaterial({ color: 0xffb347, transparent: true, opacity: 0 }));
+  scene.add(flash);
+  const flame = new THREE.Mesh(new THREE.ConeGeometry(0.06, 0.6, 20, 1, true), new THREE.MeshBasicMaterial({ color: 0xffa040, transparent: true, opacity: 0.85 }));
+  flame.rotation.x = Math.PI; flame.position.y = -0.3; bodyG.add(flame);
+  const ground = new THREE.Mesh(new THREE.CircleGeometry(9, 48), new THREE.MeshStandardMaterial({ color: 0x5f6b55, roughness: 1, transparent: true, opacity: 0.35 }));
+  ground.rotation.x = -Math.PI / 2; ground.position.y = -0.002; scene.add(ground);
+
+  // ---------- 視窗大小 ----------
+  function resize() {
+    const w = canvas.clientWidth, h = canvas.clientHeight;
+    renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix();
+  }
+  new ResizeObserver(resize).observe(canvas); resize();
+
+  // ---------- 結構檢視 ----------
+  const HOME = { target: new THREE.Vector3(0, 1.25, 0), pos: new THREE.Vector3(3.4, 2.3, 4.3) };
+  let mode = "struct", selected = null;
+  const info = $("#m3dInfo");
+  function setXray(on) {
+    $("#m3dXray").setAttribute("aria-pressed", on);
+    for (const m of pickables) if (m.userData.shell) {
+      m.material.transparent = on; m.material.opacity = on ? 0.16 : 1; m.material.depthWrite = !on; m.material.needsUpdate = true;
+    }
+  }
+  function setExplode(e) {
+    sub.noseShell.position.y = 0.9 * e; sub.av.position.y = 0.45 * e; charges.position.y = 0.45 * e;
+    sub.lower.position.y = -0.35 * e; sub.motor.position.y = -1.25 * e;
+    drogPack.position.y = PACK.drog.y + 0.2 * e; cordPack.position.y = PACK.cord.y - 0.1 * e;
+    if (mode === "struct") bundle.position.set(0, PACK.main.y + 0.05 * e, 0);
+  }
+  $("#m3dXray").addEventListener("click", e => setXray(e.currentTarget.getAttribute("aria-pressed") !== "true"));
+  $("#m3dExplode").addEventListener("input", e => setExplode(+e.target.value));
+  $("#m3dReset").addEventListener("click", () => mode === "struct" ? flyTo(HOME.target, HOME.pos) : goStep(step, true));
+
+  function sizeText(meshesOf) {
+    const box = new THREE.Box3(); meshesOf.forEach(m => box.expandByObject(m));
+    const s = box.getSize(new THREE.Vector3());
+    return `外框約 ${Math.round(s.x * 1000)} × ${Math.round(s.z * 1000)} × ${Math.round(s.y * 1000)} mm（寬 × 深 × 沿箭軸）`;
+  }
+  function select(mesh, focus) {
+    if (selected) for (const m of byKey.get(selected.userData.key) || [selected]) m.material.emissive?.setHex(0x000000);
+    selected = mesh;
+    document.querySelectorAll("#m3dList button").forEach(b => b.classList.toggle("sel", !!mesh && b.dataset.key === mesh.userData.key));
+    if (!mesh) { info.innerHTML = "<h3>點選零件</h3><p>在模型上點任一零件，或從下方清單選擇。</p>"; return; }
+    const group = byKey.get(mesh.userData.key) || [mesh];
+    group.forEach(m => m.material.emissive?.setHex(0x335577));
+    const meta = mesh.userData.meta, isSch = mesh.userData.stem.startsWith("sch_");
+    const name = mesh.userData.label || meta.n;
+    const count = pickables.filter(m => m.userData.stem === mesh.userData.stem && !isSch).length;
+    info.innerHTML = `<h3>${name}</h3>
+      <div class="sub"><span class="tag${isSch ? " warn" : ""}">${meta.g}</span>${count > 1 ? `<span>同型 ${count} 件</span>` : ""}</div>
+      <p>${meta.d || ""}</p>
+      <p style="color:var(--muted);font-size:12.5px;margin:0">${isSch ? "示意模型，不是 CAD 零件。" : sizeText(group) + "<br>檔案：" + mesh.userData.stem}</p>`;
+    if (focus) {
+      const box = new THREE.Box3(); group.forEach(m => box.expandByObject(m));
+      const c = box.getCenter(new THREE.Vector3()), r = Math.max(0.12, box.getSize(new THREE.Vector3()).length());
+      const dir = camera.position.clone().sub(controls.target).normalize();
+      flyTo(c, c.clone().add(dir.multiplyScalar(r * 2.2)));
+    }
+  }
+
+  // 清單
+  (function buildList() {
+    const groups = new Map();
+    const seen = new Set();
+    for (const m of pickables) {
+      const key = m.userData.stem.startsWith("sch_") ? m.userData.stem : m.userData.key;
+      if (seen.has(key)) continue; seen.add(key);
+      const g = m.userData.meta.g;
+      if (!groups.has(g)) groups.set(g, []);
+      groups.get(g).push({ key, label: m.userData.label || m.userData.meta.n + (pickables.filter(x => x.userData.stem === m.userData.stem).length > 1 && !m.userData.stem.startsWith("sch_") ? " · " + key.split("-").pop() : ""), mesh: m });
+    }
+    const order = [G.nose, G.av, G.rec, G.body, G.motor];
+    $("#m3dList").innerHTML = "";
+    for (const g of order.filter(g => groups.has(g)).concat([...groups.keys()].filter(g => !order.includes(g)))) {
+      const det = document.createElement("details"); if (g === G.nose || g === G.rec) det.open = true;
+      det.innerHTML = `<summary>${g}<span>${groups.get(g).length}</span></summary>`;
+      for (const it of groups.get(g)) {
+        const b = document.createElement("button"); b.type = "button"; b.textContent = it.label; b.dataset.key = it.mesh.userData.key;
+        b.addEventListener("click", () => select(it.mesh, true)); det.appendChild(b);
+      }
+      $("#m3dList").appendChild(det);
+    }
+  })();
+
+  // 點選與滑過
+  const ray = new THREE.Raycaster(), ptr = new THREE.Vector2(), hover = $("#m3dHover");
+  let down = null;
+  function hit(e) {
+    const r = canvas.getBoundingClientRect();
+    ptr.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
+    ray.setFromCamera(ptr, camera);
+    const hits = ray.intersectObjects(pickables.filter(m => m.visible && isShown(m)), false);
+    const xray = $("#m3dXray").getAttribute("aria-pressed") === "true";
+    return (hits.find(h => !(xray && h.object.userData.shell)) || hits[0])?.object || null;
+  }
+  function isShown(o) { for (let p = o; p; p = p.parent) if (!p.visible) return false; return true; }
+  canvas.addEventListener("pointerdown", e => (down = [e.clientX, e.clientY]));
+  canvas.addEventListener("pointerup", e => {
+    if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 5) return;
+    select(hit(e), false);
+  });
+  canvas.addEventListener("pointermove", e => {
+    if (e.buttons) { hover.classList.remove("show"); return; }
+    const m = hit(e);
+    canvas.classList.toggle("pick", !!m);
+    if (!m) { hover.classList.remove("show"); return; }
+    hover.textContent = m.userData.label || m.userData.meta.n;
+    const r = canvas.getBoundingClientRect();
+    hover.style.left = (e.clientX - r.left + 14) + "px"; hover.style.top = (e.clientY - r.top + 10) + "px";
+    hover.classList.add("show");
+  });
+  canvas.addEventListener("pointerleave", () => hover.classList.remove("show"));
+
+  // ---------- 相機移動 ----------
+  let camTween = null;
+  function flyTo(target, pos, ms = 900) {
+    camTween = { t0: performance.now(), ms, ft: controls.target.clone(), fp: camera.position.clone(), tt: target.clone(), tp: pos.clone() };
+  }
+  const ease = t => t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+
+  // ---------- 開傘流程：每一步的姿態 ----------
+  const A_NOSE = new THREE.Vector3(0, 1.92, 0);   // 鼻錐側吊環（艙壁板底面）
+  const A_BODY = new THREE.Vector3(0, 2.0, 0);    // 箭身側吊繩固定點（上段箭身頂端內側）
+  const Q = z => new THREE.Quaternion().setFromEuler(new THREE.Euler(0, 0, z));
+  const hang = (A, W, q) => W.clone().sub(A.clone().applyQuaternion(q));
+  const along = (from, to) => new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), to.clone().sub(from).normalize());
+  const VIEW_DIR = new THREE.Vector3(0.32, 0.12, 1).normalize();
+  const view = (t, d) => [t, t.clone().add(VIEW_DIR.clone().multiplyScalar(d))];
+  function pose(i) {
+    const S = { flame: 0, cord: false, drogue: 0, main: 0, bundleShow: true, packs: true, flashAt: null, ground: true };
+    const I = new THREE.Quaternion();
+    if (i <= 1) {
+      const y = i === 0 ? 0 : 5;
+      S.nose = { p: new THREE.Vector3(0, y, 0), q: I }; S.body = { p: new THREE.Vector3(0, y, 0), q: I };
+      S.bundle = { p: PACK.main.clone().add(new THREE.Vector3(0, y, 0)), q: I };
+      S.flame = i; S.cam = i === 0 ? [new THREE.Vector3(0, 1.3, 0), new THREE.Vector3(2.6, 1.9, 3.3)] : [new THREE.Vector3(0, 6.2, 0), new THREE.Vector3(2.8, 6.4, 3.6)];
+      S.drog = { a: new THREE.Vector3(0, 1.9 + y, 0), d: new THREE.Vector3(0, 1, 0) };
+      return S;
+    }
+    S.packs = false; S.cord = true;
+    if (i === 2) {
+      const q = Q(-Math.PI / 2);
+      S.body = { p: new THREE.Vector3(-1.2, 9, 0), q }; S.nose = { p: new THREE.Vector3(-0.35, 9, 0), q };
+      const B = S.body.p.clone().add(A_BODY.clone().applyQuaternion(q)), J = S.nose.p.clone().add(A_NOSE.clone().applyQuaternion(q));
+      S.bundle = { p: J.clone().lerp(B, 0.3).add(new THREE.Vector3(0, -0.06, 0)), q };
+      S.drog = { a: J.clone().lerp(B, 0.1), d: new THREE.Vector3(-0.3, 1, 0).normalize() }; S.drogue = 0.55;
+      S.flashAt = J.clone().lerp(B, 0.5); S.ground = false;
+      S.cam = [new THREE.Vector3(0.7, 9.2, 0), new THREE.Vector3(1.4, 10.0, 4.6)];
+      return S;
+    }
+    const dy = i === 5 ? -4.15 : 0;
+    const J = new THREE.Vector3(0, 7.2 + dy, 0), B = new THREE.Vector3(0.45, 6.2 + dy, 0);
+    const qn = Q(Math.PI - 0.35);
+    S.nose = { p: hang(A_NOSE, J, qn), q: qn }; S.body = { p: hang(A_BODY, B, new THREE.Quaternion()), q: new THREE.Quaternion() };
+    const M = J.clone().lerp(B, 0.28);
+    S.bundle = { p: M, q: along(J, B) };
+    S.ground = i === 5;
+    if (i === 3) {
+      S.drog = { a: J, d: new THREE.Vector3(0, 1, 0) }; S.drogue = 1;
+      S.cam = view(new THREE.Vector3(0.2, 6.2, 0), 8.5);
+    } else {
+      S.drog = { a: J, d: new THREE.Vector3(-0.75, 0.65, 0).normalize() }; S.drogue = 1;
+      S.main = 1; S.bundleShow = false; S.mainAt = M; S.flashAt = i === 4 ? M : null;
+      S.cam = view(new THREE.Vector3(0.1, 6.8 + dy, 0), 11);
+    }
+    return S;
+  }
+
+  // 目前的動畫狀態
+  const cur = { nose: { p: new THREE.Vector3(), q: new THREE.Quaternion() }, body: { p: new THREE.Vector3(), q: new THREE.Quaternion() },
+    bundle: { p: PACK.main.clone(), q: new THREE.Quaternion() }, drogA: new THREE.Vector3(0, 1.9, 0), drogD: new THREE.Vector3(0, 1, 0),
+    drogue: 0, main: 0, flame: 0, mainAt: new THREE.Vector3() };
+  let step = 0, tween = null, flashT = null;
+  function goStep(i, instant) {
+    step = (i + STEPS.length) % STEPS.length;
+    const S = pose(step);
+    tween = { t0: performance.now(), ms: instant ? 1 : 1500, from: snapshot(), S };
+    // 立即切換的顯示狀態
+    drogPack.visible = cordPack.visible = S.packs;
+    bundle.visible = S.bundleShow; ground.visible = S.ground;
+    cordLine.visible = wireLine.visible = S.cord; drogLine.visible = S.drogue > 0 || step >= 2;
+    flashT = S.flashAt ? { t0: performance.now() + (instant ? 0 : 700), at: S.flashAt } : null;
+    if (S.mainAt) cur.mainAt.copy(S.mainAt);
+    flyTo(S.cam[0], S.cam[1], instant ? 600 : 1500);
+    document.querySelectorAll("#flowSteps button").forEach((b, k) => k === step ? b.setAttribute("aria-current", "step") : b.removeAttribute("aria-current"));
+    const st = STEPS[step];
+    $("#flowDetail").innerHTML = `<h4>${step + 1}. ${st.t}</h4><div class="alt">高度：${st.alt}</div><p style="margin:0;font-size:13.5px;color:var(--fg-2)">${st.d}</p>`;
+  }
+  function snapshot() {
+    return { nose: { p: cur.nose.p.clone(), q: cur.nose.q.clone() }, body: { p: cur.body.p.clone(), q: cur.body.q.clone() },
+      bundle: { p: cur.bundle.p.clone(), q: cur.bundle.q.clone() }, drogA: cur.drogA.clone(), drogD: cur.drogD.clone(),
+      drogue: cur.drogue, main: cur.main, flame: cur.flame };
+  }
+  const V = o => o.clone(), Qt = o => o.clone();
+  function applyTween(now) {
+    if (!tween) return;
+    let k = Math.min(1, (now - tween.t0) / tween.ms); const e = ease(k), F = tween.from, S = tween.S;
+    const lerpP = (a, b) => V(a).lerp(b, e), slerpQ = (a, b) => Qt(a).slerp(b, e);
+    cur.nose.p.copy(lerpP(F.nose.p, S.nose.p)); cur.nose.q.copy(slerpQ(F.nose.q, S.nose.q));
+    cur.body.p.copy(lerpP(F.body.p, S.body.p)); cur.body.q.copy(slerpQ(F.body.q, S.body.q));
+    cur.bundle.p.copy(lerpP(F.bundle.p, S.bundle.p)); cur.bundle.q.copy(slerpQ(F.bundle.q, S.bundle.q));
+    cur.drogA.copy(lerpP(F.drogA, S.drog.a)); cur.drogD.copy(lerpP(F.drogD, S.drog.d).normalize());
+    const delay = (a, b, d) => { const kk = Math.max(0, (k - d) / (1 - d)); return a + (b - a) * ease(kk); };
+    cur.drogue = delay(F.drogue, S.drogue, S.drogue > F.drogue ? 0.45 : 0);
+    cur.main = delay(F.main, S.main, S.main > F.main ? 0.5 : 0);
+    cur.flame = F.flame + (S.flame - F.flame) * e;
+    if (k >= 1) tween = null;
+  }
+  function applyPose(now) {
+    noseG.position.copy(cur.nose.p); noseG.quaternion.copy(cur.nose.q);
+    bodyG.position.copy(cur.body.p); bodyG.quaternion.copy(cur.body.q);
+    bundle.position.copy(cur.bundle.p); bundle.quaternion.copy(cur.bundle.q);
+    flame.visible = cur.flame > 0.02; flame.scale.set(1, cur.flame * (0.85 + 0.15 * Math.sin(now / 40)), 1);
+    drogue.visible = cur.drogue > 0.02; drogue.position.copy(cur.drogA);
+    drogue.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), cur.drogD); drogue.scale.setScalar(Math.max(0.02, cur.drogue));
+    mainC.visible = cur.main > 0.02; mainC.position.copy(cur.mainAt); mainC.scale.setScalar(Math.max(0.02, cur.main));
+    // 吊繩：箭身固定點 → 主傘束 → 鼻錐吊環，略為下垂
+    const J = A_NOSE.clone().applyMatrix4(noseG.matrixWorld), B = A_BODY.clone().applyMatrix4(bodyG.matrixWorld);
+    const mid = J.clone().lerp(B, 0.5).add(new THREE.Vector3(0, -0.12 * J.distanceTo(B), 0));
+    if (cordLine.visible) setTube(cordLine, new THREE.QuadraticBezierCurve3(J, mid, B));
+    if (drogLine.visible && cur.drogA.distanceTo(J) > 1e-3) setTube(drogLine, new THREE.LineCurve3(cur.drogA.clone(), J.clone()));
+    wireLine.visible = cordLine.visible && bundle.visible;
+    if (wireLine.visible) setTube(wireLine, new THREE.LineCurve3(J.clone(), cur.bundle.p.clone().add(new THREE.Vector3(0.05, 0, 0).applyQuaternion(cur.bundle.q))));
+    if (flashT) {
+      const t = (now - flashT.t0) / 700;
+      flash.position.copy(flashT.at);
+      if (t < 0) flash.material.opacity = 0;
+      else if (t < 1) { flash.material.opacity = 0.9 * (1 - t); flash.scale.setScalar(0.3 + 2 * t); }
+      else { flash.material.opacity = 0; flashT = null; }
+    }
+  }
+
+  // 流程圖按鈕
+  const stepsEl = $("#flowSteps");
+  STEPS.forEach((s, i) => {
+    if (i) { const a = document.createElement("span"); a.className = "arrow"; a.innerHTML = '<svg class="i"><use href="#i-chev"/></svg>'; stepsEl.appendChild(a); }
+    const b = document.createElement("button"); b.type = "button";
+    b.innerHTML = `${i + 1}. ${s.t}<small>${s.alt}</small>`; b.addEventListener("click", () => { stopPlay(); goStep(i); });
+    stepsEl.appendChild(b);
+  });
+  let playTimer = null;
+  function stopPlay() { clearInterval(playTimer); playTimer = null; $("#flowPlay").setAttribute("aria-pressed", "false"); $("#flowPlay span").textContent = "自動播放"; $("#flowPlay use").setAttribute("href", "#i-play"); }
+  $("#flowPlay").addEventListener("click", () => {
+    if (playTimer) return stopPlay();
+    $("#flowPlay").setAttribute("aria-pressed", "true"); $("#flowPlay span").textContent = "暫停"; $("#flowPlay use").setAttribute("href", "#i-pause");
+    if (step === STEPS.length - 1) goStep(0);
+    playTimer = setInterval(() => { if (step === STEPS.length - 1) return stopPlay(); goStep(step + 1); }, 3800);
+  });
+  $("#flowPrev").addEventListener("click", () => { stopPlay(); goStep(Math.max(0, step - 1)); });
+  $("#flowNext").addEventListener("click", () => { stopPlay(); goStep(Math.min(STEPS.length - 1, step + 1)); });
+
+  // 模式切換
+  function setMode(m) {
+    mode = m;
+    document.querySelectorAll(".m3d-bar [data-mode]").forEach(b => b.setAttribute("aria-pressed", b.dataset.mode === m));
+    $("#m3dFlow").hidden = m !== "flow";
+    $("#m3dExplodeWrap").hidden = m === "flow";
+    $("#m3dExplode").value = 0; setExplode(0);
+    stopPlay();
+    if (m === "flow") {
+      setXray(true);
+      goStep(0, true);
+      $("#m3dLegend").textContent = "示意：傘、束帶、割繩器、火藥、吊繩　紅色虛線：割繩器導線";
+    } else {
+      setXray(false);
+      tween = null; flashT = null; flash.material.opacity = 0;
+      Object.assign(cur, { drogue: 0, main: 0, flame: 0 });
+      cur.nose.p.set(0, 0, 0); cur.nose.q.identity(); cur.body.p.set(0, 0, 0); cur.body.q.identity();
+      cur.bundle.p.copy(PACK.main); cur.bundle.q.identity(); cur.drogA.set(0, 1.9, 0); cur.drogD.set(0, 1, 0);
+      drogPack.visible = cordPack.visible = bundle.visible = ground.visible = true;
+      drogue.visible = mainC.visible = flame.visible = false;
+      noseG.position.set(0, 0, 0); noseG.quaternion.identity(); bodyG.position.set(0, 0, 0); bodyG.quaternion.identity();
+      bundle.quaternion.identity(); setExplode(0);
+      cordLine.visible = drogLine.visible = wireLine.visible = false;
+      flyTo(HOME.target, HOME.pos);
+      $("#m3dLegend").textContent = "標「示意」的零件不在 CAD 中";
+    }
+  }
+  document.querySelectorAll(".m3d-bar [data-mode]").forEach(b => b.addEventListener("click", () => setMode(b.dataset.mode)));
+
+  // ---------- 主迴圈 ----------
+  camera.position.copy(HOME.pos); controls.target.copy(HOME.target);
+  setMode("struct");
+  camera.position.copy(HOME.pos); controls.target.copy(HOME.target); camTween = null;
+  (function loop(now) {
+    requestAnimationFrame(loop);
+    if (camTween) {
+      const k = Math.min(1, (now - camTween.t0) / camTween.ms), e = ease(k);
+      controls.target.lerpVectors(camTween.ft, camTween.tt, e); camera.position.lerpVectors(camTween.fp, camTween.tp, e);
+      if (k >= 1) camTween = null;
+    }
+    if (mode === "flow") { applyTween(now); scene.updateMatrixWorld(); applyPose(now); }
+    controls.update();
+    renderer.render(scene, camera);
+  })(performance.now());
+}
+</script>
+</body>
+</html>
