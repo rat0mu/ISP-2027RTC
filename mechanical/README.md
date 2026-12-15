@@ -2,7 +2,7 @@
 
 狀態：概念模型 avbay v1.8（現行；天線為 C1 配置，位置見 [鼻錐天線佈局](../docs/rf_antenna_layout.md)）。avbay v1.9 是 2026-12-12 的結構修改提案，尚未審查。檢查用鼻錐為航電組提案的 LV-Haack 鼻錐（錐長 480），待結構組確認。尺寸未定案；機構摘要見 [系統架構](../docs/architecture.md#機構配置)，尺寸細節見 [cad/README.md](cad/README.md)。
 
-商用高度計已依 [DEC-004](../docs/decisions.md) 取消（CAD 自 avbay v1.2 起移除）；PCB 改為四層（DEC-006），CAD 仍為 5 片，待更新，見 [cad/README.md](cad/README.md)。
+商用高度計已取消（CAD 自 avbay v1.2 起移除）；PCB 改為四層（見 [系統架構](../docs/architecture.md#機構配置)），CAD 仍為 5 片，待更新，見 [cad/README.md](cad/README.md)。
 
 放航電艙、固定件、CAD、裝配與接口尺寸。
 

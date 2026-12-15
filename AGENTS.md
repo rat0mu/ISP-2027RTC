@@ -9,6 +9,7 @@ Scope: this entire 2027RTC repository.
 - Make focused changes. Update affected documentation and interfaces together.
 - Before editing any document, read docs/README.md: each topic has one source document ("唯一來源"); other documents only link to it. Follow the "連動修改規則" table there and update the related files in the same change, or state in the PR description why a listed file needs no change.
 - Design decisions marked 待決 are for the team to make; do not resolve them while editing documents.
+- There is no separate decision log (docs/decisions.md was removed on 2026-12-15). Design choices and their short rationale live in docs/architecture.md; change them there directly.
 - Preserve existing user work and necessary third-party source and license information.
 - Use relative paths for shared assets. Keep personal configuration and credentials out of commits.
 - For hardware or CAD changes, describe affected files and required visual/electrical checks.
