@@ -1,12 +1,16 @@
 """Put the avionics bay into the airframe assembly and save a whole-rocket assembly.
 
-Builds rocket_<airframe>_<avbay>.SLDASM in this folder holding:
-- the airframe assembly from the structures team (airframe/溯芎v1.SLDASM), unchanged,
-- the avionics bay assembly (avbay_v0_12_assembly.SLDASM),
-- the twist-lock parts printed inside the nose shoulder (avbay_v0_12_nose_*.SLDPRT),
-then runs the SOLIDWORKS interference check and saves two preview images.
+Builds rocket_<airframe>_<avbay>[_<nose>].SLDASM in this folder holding:
+- the airframe parts from the structures team (airframe/溯芎v1.SLDASM), each inserted at its
+  position in that assembly; the motor is left out (it is supplied by the organiser),
+- optionally an assumed nose cone in place of NOSE_v2 (--nose-part, default: the
+  nose cone part that build_nose_assumed.py makes for build_avbay.PARAMS, if it exists),
+- the avionics bay assembly (avbay_<version>_assembly.SLDASM),
+- the twist-lock parts printed inside the nose shoulder, if this avbay version has them,
+then runs the SOLIDWORKS interference check and saves three preview images.
 
 Usage:  python mechanical/cad/build_rocket.py [--airframe airframe/溯芎v1.SLDASM] [--nose-name NOSE_v2]
+                                             [--nose-part PART | --no-nose-part]
 
 The airframe is read, never written. Its nose cone component (--nose-name) gives the rocket
 axis and the station of the nose cone open end; the airframe must be modelled along X with
@@ -40,10 +44,16 @@ def main():
     ap.add_argument("--airframe", default=os.path.join(here, "airframe", "溯芎v1.SLDASM"))
     ap.add_argument("--nose-name", default="NOSE_v2", help="file stem of the nose cone component in the airframe")
     ap.add_argument("--avbay", default=os.path.join(here, b.PREFIX + "assembly.SLDASM"))
+    assumed = os.path.join(here, b.nose_name(b.PARAMS)[0] + ".SLDPRT")
+    ap.add_argument("--nose-part", default=assumed if assumed and os.path.exists(assumed) else "",
+                    help="part to use instead of the airframe's nose cone (axis +Y, open end at the origin)")
+    ap.add_argument("--no-nose-part", action="store_true", help="keep the airframe's own nose cone")
     args = ap.parse_args()
     airframe_path, avbay_path = os.path.abspath(args.airframe), os.path.abspath(args.avbay)
+    nose_part = "" if args.no_nose_part or not args.nose_part else os.path.abspath(args.nose_part)
     stem = (f"rocket_{os.path.splitext(os.path.basename(airframe_path))[0]}"
-            f"_{os.path.splitext(os.path.basename(avbay_path))[0].replace('_assembly', '')}")
+            f"_{os.path.splitext(os.path.basename(avbay_path))[0].replace('_assembly', '')}"
+            + (f"_{os.path.splitext(os.path.basename(nose_part))[0]}" if nose_part else ""))
     out = os.path.join(here, stem + ".SLDASM")
 
     sw = win32com.client.Dispatch("SldWorks.Application")
@@ -71,6 +81,9 @@ def main():
         raise SystemExit(f"could not open {avbay_path}")
     lock_parts = [os.path.join(here, b.PREFIX + name + ".SLDPRT")
                   for name in ("nose_lock", "nose_lock_key", "nose_gasket", "nose_centering_ring")]
+    lock_parts = [x for x in lock_parts if os.path.exists(x)]  # v1.1 has no twist lock
+    if nose_part and sw.OpenDoc(nose_part, 1) is None:
+        raise SystemExit(f"could not open {nose_part}")
     for path in lock_parts:
         if sw.OpenDoc(path, 1) is None:
             raise SystemExit(f"could not open {path}")
@@ -93,13 +106,38 @@ def main():
         asm.ClearSelection2(True)
         return comp
 
-    airframe_comp = add(airframe_path, [1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0])
+    # airframe parts one by one at their positions in the airframe assembly; no motor (supplied
+    # by the organiser), and no NOSE_v2 parts when an assumed nose cone replaces it
+    def leaves(c):
+        kids = list(c.GetChildren or [])
+        if not kids:
+            yield c
+        for k in kids:
+            yield from leaves(k)
+    shells = []
+    skipped = []
+    for top in airframe.GetComponents(True):
+        for c in leaves(top):
+            name = noarg(c, "Name2")
+            if "pioneer" in name.lower() or (nose_part and args.nose_name.lower() in name.lower()):
+                skipped.append(name.split("/")[-1])
+                continue
+            comp = add(c.GetPathName, list(c.Transform2.ArrayData))
+            if any(k in name for k in ("NOSE_v2", "上段箭身", "下段箭身")):
+                shells.append(comp)
+    print("left out:", ", ".join(skipped) or "nothing")
 
     def nose_frame(station):
         """Nose cone station frame (z from the open end toward the tip) -> airframe.
         Rows are where the component's x, y, z axes go: x -> +Z, y -> +Y, z -> -X."""
         return [0, 0, 1, 0, 1, 0, -1, 0, 0, (x_open - station) * MM, yc * MM, zc * MM, 1, 0, 0, 0]
 
+    if nose_part:  # part axis +Y -> airframe -X, open end on the airframe nose cone open end
+        shells.append(add(nose_part, [0, 0, 1, -1, 0, 0, 0, -1, 0, x_open * MM, yc * MM, zc * MM, 1, 0, 0, 0]))
+        nose_len = b.box_mm(sw.OpenDoc(nose_part, 1))[4]
+        print(f"assumed nose cone {os.path.basename(nose_part)}: length {nose_len:.1f} mm, tip at x = {x_open - nose_len:.1f}")
+    else:
+        nose_len = x_open - nb[0]
     off = b.nose_lock_offset(b.PARAMS)
     add(avbay_path, nose_frame(off))
     for path in lock_parts:
@@ -118,16 +156,13 @@ def main():
         print("  ", [noarg(c, "Name2") for c in item.Components], f"volume {item.Volume * 1e9:.1f} mm^3")
     mgr.Done()
 
-    # appearance only: see-through nose cone and body tubes so the avbay and motor show
-    see_through = ("NOSE_v2", "上段箭身", "下段箭身")
-    for comp in airframe_comp.GetChildren:
-        for c in [comp] + list(comp.GetChildren or []):
-            if any(key in noarg(c, "Name2") for key in see_through) and not (c.GetChildren or []):
-                try:
-                    c.MaterialPropertyValues = VARIANT(
-                        pythoncom.VT_ARRAY | pythoncom.VT_R8, [0.55, 0.7, 0.95, 1, 1, 0.3, 0.3, 0.7, 0])
-                except Exception as exc:
-                    print("  note: could not make", noarg(c, "Name2"), "transparent:", exc)
+    # appearance only: see-through nose cone and body tubes so the avbay shows
+    for c in shells:
+        try:
+            c.MaterialPropertyValues = VARIANT(
+                pythoncom.VT_ARRAY | pythoncom.VT_R8, [0.55, 0.7, 0.95, 1, 1, 0.3, 0.3, 0.7, 0])
+        except Exception as exc:
+            print("  note: could not make", noarg(c, "Name2"), "transparent:", exc)
     asm.Extension.SetUserPreferenceToggle(198, 0, True)  # swViewDisplayHideAllTypes: no planes in the images
     noarg(asm, "GraphicsRedraw2")
 
@@ -139,7 +174,7 @@ def main():
         noarg(asm, "ViewZoomtofit2")
         asm.SaveAs3(os.path.join(here, f"{stem}_{name}.png"), 0, 1)
     asm.ShowNamedView2("*Front", 1)  # close-up of the nose cone with the avbay inside
-    asm.ViewZoomTo2((nb[0] - 20) * MM, (yc - 120) * MM, zc * MM, (x_open + 60) * MM, (yc + 120) * MM, zc * MM)
+    asm.ViewZoomTo2((x_open - nose_len - 20) * MM, (yc - 120) * MM, zc * MM, (x_open + 60) * MM, (yc + 120) * MM, zc * MM)
     asm.SaveAs3(os.path.join(here, f"{stem}_nose.png"), 0, 1)
     asm.Extension.SetUserPreferenceToggle(198, 0, False)
     asm.ShowNamedView2("*Isometric", 7)
