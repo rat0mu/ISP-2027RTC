@@ -1,20 +1,22 @@
 """Put the avionics bay into the airframe assembly and save a whole-rocket assembly.
 
-Builds rocket_<airframe>_<avbay>[_<nose>].SLDASM in this folder holding:
+Builds rocket_<airframe>_<avbay>[_NOSE_v3].SLDASM in this folder holding:
 - the airframe parts from the structures team (airframe/溯芎v1.SLDASM), each inserted at its
   position in that assembly; the motor is left out (it is supplied by the organiser),
-- optionally an assumed nose cone in place of NOSE_v2 (--nose-part, default: the
-  nose cone part that build_nose_assumed.py makes for build_avbay.PARAMS, if it exists),
+- the structures team's NOSE_v3 cone (nose_v3/: glass layer, mold and tip, with the holes from
+  build_nose_v3.py) in place of the NOSE_v2 cone; NOSE_v2's shoulder is kept, because NOSE_v3
+  has none, and NOSE_v3's own base and bakelite plate are left out, because the avbay's aluminium
+  bulkhead takes their place (decided 2026-12-16; both wait for the structures team),
 - the avionics bay assembly (avbay_<version>_assembly.SLDASM),
 - the twist-lock parts printed inside the nose shoulder, if this avbay version has them,
 then runs the SOLIDWORKS interference check and saves three preview images.
 
 Usage:  python mechanical/cad/build_rocket.py [--airframe airframe/溯芎v1.SLDASM] [--nose-name NOSE_v2]
-                                             [--nose-part PART | --no-nose-part]
+                                             [--no-nose-v3]
 
 The airframe is read, never written. Its nose cone component (--nose-name) gives the rocket
 axis and the station of the nose cone open end; the airframe must be modelled along X with
-the nose tip toward -X (as 溯芎v1 is). The avbay is placed as in fitcheck_nose.py: bulkhead
+the nose tip toward -X (as 溯芎v1 is). The avbay is placed with its bulkhead
 bottom face raised above the open end by the twist-lock lugs, +Z toward the tip. Its roll
 angle about the axis is not defined by anything yet: the avbay +X (open side) is put toward
 the airframe's +Z.
@@ -36,6 +38,8 @@ import build_avbay as b  # noqa: E402
 
 MM = b.MM
 noarg = b.noarg
+NOSE_V3_PARTS = ("NOSE_v3_玻纖層.SLDPRT", "NOSE_vx3_模具.SLDPRT", "NOSE_vx3_tip.SLDPRT")
+NOSE_V3_OPEN_X = 500.0  # x of the open end in the NOSE_v3 part files (tip toward -X)
 
 
 def main():
@@ -44,16 +48,14 @@ def main():
     ap.add_argument("--airframe", default=os.path.join(here, "airframe", "溯芎v1.SLDASM"))
     ap.add_argument("--nose-name", default="NOSE_v2", help="file stem of the nose cone component in the airframe")
     ap.add_argument("--avbay", default=os.path.join(here, b.PREFIX + "assembly.SLDASM"))
-    assumed = os.path.join(here, b.nose_name(b.PARAMS)[0] + ".SLDPRT")
-    ap.add_argument("--nose-part", default=assumed if assumed and os.path.exists(assumed) else "",
-                    help="part to use instead of the airframe's nose cone (axis +Y, open end at the origin)")
-    ap.add_argument("--no-nose-part", action="store_true", help="keep the airframe's own nose cone")
+    ap.add_argument("--no-nose-v3", action="store_true", help="keep the airframe's own nose cone")
     args = ap.parse_args()
     airframe_path, avbay_path = os.path.abspath(args.airframe), os.path.abspath(args.avbay)
-    nose_part = "" if args.no_nose_part or not args.nose_part else os.path.abspath(args.nose_part)
+    v3_parts = [] if args.no_nose_v3 else [os.path.join(here, "nose_v3", n) for n in NOSE_V3_PARTS]
+    nose_part = bool(v3_parts)
     stem = (f"rocket_{os.path.splitext(os.path.basename(airframe_path))[0]}"
             f"_{os.path.splitext(os.path.basename(avbay_path))[0].replace('_assembly', '')}"
-            + (f"_{os.path.splitext(os.path.basename(nose_part))[0]}" if nose_part else ""))
+            + ("_NOSE_v3" if v3_parts else ""))
     out = os.path.join(here, stem + ".SLDASM")
 
     sw = win32com.client.Dispatch("SldWorks.Application")
@@ -82,8 +84,9 @@ def main():
     lock_parts = [os.path.join(here, b.PREFIX + name + ".SLDPRT")
                   for name in ("nose_lock", "nose_lock_key", "nose_gasket", "nose_centering_ring")]
     lock_parts = [x for x in lock_parts if os.path.exists(x)]  # v1.1 has no twist lock
-    if nose_part and sw.OpenDoc(nose_part, 1) is None:
-        raise SystemExit(f"could not open {nose_part}")
+    for path in v3_parts:
+        if sw.OpenDoc(path, 1) is None:
+            raise SystemExit(f"could not open {path}")
     for path in lock_parts:
         if sw.OpenDoc(path, 1) is None:
             raise SystemExit(f"could not open {path}")
@@ -119,7 +122,8 @@ def main():
     for top in airframe.GetComponents(True):
         for c in leaves(top):
             name = noarg(c, "Name2")
-            if "pioneer" in name.lower() or (nose_part and args.nose_name.lower() in name.lower()):
+            if "pioneer" in name.lower() or (nose_part and args.nose_name.lower() in name.lower()
+                                             and "shoulder" not in name.lower()):
                 skipped.append(name.split("/")[-1])
                 continue
             comp = add(c.GetPathName, list(c.Transform2.ArrayData))
@@ -132,10 +136,12 @@ def main():
         Rows are where the component's x, y, z axes go: x -> +Z, y -> +Y, z -> -X."""
         return [0, 0, 1, 0, 1, 0, -1, 0, 0, (x_open - station) * MM, yc * MM, zc * MM, 1, 0, 0, 0]
 
-    if nose_part:  # part axis +Y -> airframe -X, open end on the airframe nose cone open end
-        shells.append(add(nose_part, [0, 0, 1, -1, 0, 0, 0, -1, 0, x_open * MM, yc * MM, zc * MM, 1, 0, 0, 0]))
-        nose_len = b.box_mm(sw.OpenDoc(nose_part, 1))[4]
-        print(f"assumed nose cone {os.path.basename(nose_part)}: length {nose_len:.1f} mm, tip at x = {x_open - nose_len:.1f}")
+    if nose_part:  # NOSE_v3 parts are along +X with the open end at x = 500: shift only
+        x0 = x_open - b.NOSE_V3_BASE - NOSE_V3_OPEN_X
+        for path in v3_parts:
+            shells.append(add(path, [1, 0, 0, 0, 1, 0, 0, 0, 1, x0 * MM, yc * MM, zc * MM, 1, 0, 0, 0]))
+        nose_len = b.NOSE_V3_BASE + NOSE_V3_OPEN_X
+        print(f"NOSE_v3: open end at x = {x_open - b.NOSE_V3_BASE:.1f}, tip at about x = {x_open - nose_len:.1f}")
     else:
         nose_len = x_open - nb[0]
     off = b.nose_lock_offset(b.PARAMS)
