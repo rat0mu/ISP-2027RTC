@@ -19,7 +19,7 @@ export const STATS = [
 ];
 
 export const SYSTEMS = [
-  { name: '主系統', freq: '923 MHz LoRa', color: '#4da3ff', role: '飛行狀態判斷、減速傘與主傘點火、主遙測、完整資料記錄', hw: 'STM32F405RGT6' },
+  { name: '主系統', freq: '923 MHz LoRa', color: '#4da3ff', role: '飛行狀態判斷、減速傘與主傘點火、主遙測、完整資料記錄', hw: 'STM32F405VGT6' },
   { name: '備援系統', freq: '433 MHz LoRa', color: '#ffa94d', role: '獨立判斷飛行狀態、點火、回報位置、記錄', hw: 'STM32L476RGT6' },
   { name: '公版 GPS 追蹤器', freq: 'Meshtastic TW ≈ 920.125 MHz', color: '#6dff9a', role: '大會規定的定位回報，與航電電氣上無連接', hw: '大會提供（Rocket Beacon）' },
   { name: '地面站', freq: '923 MHz + 433 MHz 兩台接收端', color: '#b78bff', role: '分別接收主備遙測', hw: '硬體與軟體待確認' },
@@ -173,7 +173,7 @@ export const LAYERS = {
     tag: 'PCB L3 · 主系統', color: '#4da3ff', status: '採用；SD 卡為候選',
     zStart: 42.82,
     summary: '主系統：飛行狀態判斷、減速傘與主傘點火、主遙測與完整資料記錄。與備援使用不同廠牌的晶片，降低同一缺陷同時影響兩邊的機率。',
-    parts: [['MCU', 'STM32F405RGT6'], ['氣壓計', 'TE MS5611（須由正規通路購買）'], ['IMU', 'Bosch BMI088（加速度 ±24 g）'], ['高 g 加速度計', 'ADXL375（選配，±200 g）'], ['磁力計', 'MMC5983MA（選配，僅供飛行後分析）'], ['GNSS', 'u-blox M10（UART；自製 GPS 板與貼片天線）'], ['記錄', 'microSD（SDIO，候選）'], ['點火', '2 通道（減速傘、主傘），各接一顆點火頭']],
+    parts: [['MCU', 'STM32F405VGT6'], ['氣壓計', 'TE MS5611（須由正規通路購買）'], ['IMU', 'Bosch BMI088（加速度 ±24 g）'], ['高 g 加速度計', 'ADXL375（選配，±200 g）'], ['磁力計', 'MMC5983MA（選配，僅供飛行後分析）'], ['GNSS', 'u-blox M10（UART；自製 GPS 板與貼片天線）'], ['記錄', 'microSD（SDIO，候選）'], ['點火', '2 通道（減速傘、主傘），各接一顆點火頭']],
     link: ['電池', '一對 18650（分配待確認）'], rf: '透過 L4 的 923 MHz 無線電', conn: '+Y 臂 2×20 接頭（主系統）',
   },
   l4: {

@@ -19,17 +19,17 @@
 
 | 元件 | 匯流排 | MCU 腳位（SCK/MOSI/MISO/CS、SDA/SCL、TX/RX 或 GPIO） | 中斷／DRDY／BUSY 腳 | 供電電壓 | I/O 電平 | I2C 位址／SPI 模式 | 速率 | 備註 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 氣壓計 MS5611 |  |  |  |  |  |  |  |  |
-| IMU BMI088（加速度） |  |  |  |  |  |  |  |  |
-| IMU BMI088（陀螺） |  |  |  |  |  |  |  |  |
-| 高 g 加速度計 ADXL375 |  |  |  |  |  |  |  |  |
-| 磁力計 MMC5983MA |  |  |  |  |  |  |  |  |
-| GNSS u-blox M10 |  |  |  |  |  |  |  |  |
-| LoRa E22-900M22S（SX1262） |  |  |  |  |  |  |  |  |
-| microSD |  |  |  |  |  |  |  |  |
-| 點火驅動（減速傘） |  |  |  |  |  |  |  |  |
-| 點火驅動（主傘） |  |  |  |  |  |  |  |  |
-| 主備互報（COMM-001） |  |  |  |  |  |  |  |  |
+| 氣壓計 MS5611 | SPI1 | SPI1_SCK/MISO/MOSI、CS_BARO | 無 | 3.3 V | 3.3 V | SPI 模式 0 或 3（PS 接 GND） | 待定 | 草案；腳位見 [腳位表](../pin-budget/f405vg_main_pins.md) |
+| IMU BMI088（加速度） | SPI1 | SPI1_SCK/MISO/MOSI、CS_ACC | IMU_ACC_INT（INT1） | 3.3 V | 3.3 V | SPI 模式 0 或 3（PS 接 GND） | 待定 | 草案 |
+| IMU BMI088（陀螺） | SPI1 | SPI1_SCK/MISO/MOSI、CS_GYRO | IMU_GYR_INT（INT3） | 3.3 V | 3.3 V | SPI 模式 0 或 3 | 待定 | 草案；INT2、INT4 未接 |
+| 高 g 加速度計 ADXL375 | SPI1 | SPI1_SCK/MISO/MOSI、CS_HIGHG | HIGHG_INT（INT1） | 3.3 V | 3.3 V | SPI 模式 3，4 線 | 待定 | 草案 |
+| 磁力計 MMC5983MA | I2C1 | I2C1_SCL、I2C1_SDA（4.7 kΩ 上拉） | MAG_INT | 3.3 V | 3.3 V | I2C 7-bit 位址 0x30（規格書 0110000） | 400 kHz | 草案；SPI_CS 接 VDDIO 選 I2C |
+| GNSS u-blox M10 | USART3 | GNSS_RXD、GNSS_TXD、GNSS_RESET_N、GNSS_EXTINT | GNSS_PPS（TIM4_CH1） | 3.3 V | 3.3 V | — | 待定 | 草案；MAX-M10S |
+| LoRa E22-900M22S（SX1262） | SPI2 | SPI2_SCK/MISO/MOSI、LORA_NSS、LORA_NRST、LORA_TXEN、LORA_RXEN | LORA_BUSY、LORA_DIO1、LORA_DIO2 | 3.3 V | 3.3 V | SPI 模式 0 | 待定 | 草案；暫放主系統板（見該板 README 待決） |
+| microSD | SDIO 4-bit | SDIO_D0–D3、SDIO_CK、SDIO_CMD | SD_DET | 3.3 V | 3.3 V | — | 待定 | 草案；資料記錄方式仍是候選 |
+| 點火驅動（減速傘） | GPIO＋ADC | PYRO_EN（共用高側）、PYRO1_FIRE | PYRO1_CONT（ADC） | VBAT_RAW 經 ARM 開關 | 3.3 V 閘極 | — | — | 草案；ARM_SENSE（ADC）共用 |
+| 點火驅動（主傘） | GPIO＋ADC | PYRO_EN（共用高側）、PYRO2_FIRE | PYRO2_CONT（ADC） | VBAT_RAW 經 ARM 開關 | 3.3 V 閘極 | — | — | 草案 |
+| 主備互報（COMM-001） | USART6 | COMM_TX、COMM_RX（各串 1 kΩ） | 無 | — | 3.3 V | — | 待定 | 草案；隔離方式待決 |
 
 ### 備援系統（STM32L476）
 

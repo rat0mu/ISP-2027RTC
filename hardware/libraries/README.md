@@ -11,10 +11,11 @@
 | 元件 | Symbol | Footprint | 3D 模型 | 備註 |
 | --- | --- | --- | --- | --- |
 | STM32F405RGT6 | 官方 `MCU_ST_STM32F4:STM32F405RGTx` | 官方 `Package_QFP:LQFP-64_10x10mm_P0.5mm` | 官方 | |
+| STM32F405VGT6 | 官方 `MCU_ST_STM32F4:STM32F405VGTx` | 官方 `Package_QFP:LQFP-100_14x14mm_P0.5mm` | 官方 | 主系統板 AB_L3_MAIN 採用（2026-12-16） |
 | STM32L476RGT6 | 官方 `MCU_ST_STM32L4:STM32L476RGTx` | 同上 | 官方 | |
 | STM32G474RET6（替代） | 官方 `MCU_ST_STM32G4:STM32G474RETx` | 同上 | 官方 | |
-| MS5611-01BA03 | 官方 `Sensor_Pressure:MS5611-01BA` | 官方 `Package_LGA:LGA-8_3x5mm_P1.25mm` | 官方 | |
-| BMI088 | 官方 `Sensor_Motion:BMI088` | 官方 `Package_LGA:Bosch_LGA-16_4.5x3mm_P0.5mm_LayoutBorder7x1y_ClockwisePinNumbering` | 官方 | |
+| MS5611-01BA03 | RTC2027 `MS5611-01BA03`（主系統板用）；官方 `Sensor_Pressure:MS5611-01BA` | 官方 `Package_LGA:LGA-8_3x5mm_P1.25mm` | 官方 | RTC2027 版是官方 symbol 的同腳位副本，只把 SDO 改為 tri_state（TE MS5611-01BA03 規格書 Rev B3，2017-06：CSB 為高時 SDO 高阻抗），讓共用 SPI MISO 通過 ERC；2026-12-16 以 Konnect 加入，**待人工核對** |
+| BMI088 | RTC2027 `BMI088`（主系統板用）；官方 `Sensor_Motion:BMI088` | 官方 `Package_LGA:Bosch_LGA-16_4.5x3mm_P0.5mm_LayoutBorder7x1y_ClockwisePinNumbering` | 官方 | RTC2027 版同上，SDO1、SDO2 改為 tri_state（Bosch BMI088 規格書 BST-BMI088-DS000-19：CSB 為高時 SDO 高阻抗），2026-12-16 以 Konnect 加入，**待人工核對** |
 | ADXL375 | RTC2027 `ADXL375` | RTC2027 `ADI_LGA-14_3x5mm_P0.8mm` | 借用官方 LGA-14 3x5 外形 | 焊墊依 ADXL375 Rev. B Fig. 38；官方庫的 LGA-14 3x5 焊墊較小，不採用 |
 | MMC5983MA | RTC2027 `MMC5983MA` | 官方 `Package_LGA:LGA-16_3x3mm_P0.5mm` | 官方 | 焊墊與 MMC5983MA Rev A 建議圖一致；官方封裝的 pin 1 在左上，所以放置時元件相對規格書圖轉 90°，磁軸方向以規格書為準 |
 | BMP390 | RTC2027 `BMP390` | RTC2027 `Bosch_LGA-10_2x2mm_P0.5mm` | 無 | 焊墊＝規格書底視圖外形（Bosch 建議）；pin 1 在頂視右上 |
@@ -43,5 +44,7 @@ KiCad 官方庫沒有 SFM／TFM。層間連接器做錯會讓整疊板子對不�
 ## 自製庫的產生與修改
 
 `tools/gen_rtc2027_lib.py` 依規格書數字產生 RTC2027 的 symbol 與 footprint，再用 `kicad-cli sym upgrade`／`fp upgrade` 轉成 KiCad 10 格式。小修改可以直接在 KiCad 編輯器改；若改產生器，重新產生後覆蓋本目錄檔案。
+
+`MS5611-01BA03` 與 `BMI088` 兩個 symbol 不是由產生器產生，而是 2026-12-16 用 Konnect 直接加入庫檔；重新產生庫檔前，要先把這兩個加進產生器，否則會被覆蓋掉。
 
 每項資產記錄來源、元件型號、版本與授權。變更焊墊、腳位或尺寸時，確認所有引用者的影響。

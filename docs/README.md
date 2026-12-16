@@ -11,6 +11,8 @@
 | [系統架構與元件選型](architecture.md) | 設計原則、系統組成、元件選型、機構配置摘要、開發階段、待確認與待決事項 |
 | [介面規格](interfaces.md) | 機構、射頻與通訊介面（MECH、RF、COMM） |
 | [鼻錐天線佈局](rf_antenna_layout.md) | C1 天線配置、待決事項、電氣要求與射頻驗證項目 |
+| [腳位表](../pin-budget/README.md) | 各 MCU 的腳位分配（目前有主系統 STM32F405VGT6） |
+| [主系統板](../hardware/boards/AB_L3_MAIN/README.md) | AB_L3_MAIN 原理圖分頁、檢查狀態與待決 |
 | [CAD 說明](../mechanical/cad/README.md) | 航電艙模型各版本的尺寸、干涉檢查與限制 |
 | [工具](../tools/README.md) | 文件連結檢查、連動檢查、專案儀表板 |
 
@@ -24,6 +26,7 @@
 | --- | --- | --- |
 | 設計選擇與理由、元件選型狀態、PCB 各層用途、開發階段、待決事項 | architecture.md | 根目錄 README 只放進度數字 |
 | 介面（PCB 外形與孔位、遙測頻率、互報序列線） | interfaces.md | 寫介面編號並連結 |
+| MCU 腳位分配 | pin-budget/ 下各腳位表 | interfaces.md 只寫網路名稱並連結 |
 | 天線位置、天線電氣要求、射頻驗證 | rf_antenna_layout.md | 寫「見 C1 配置」並連結 |
 | CAD 版號、尺寸、間隙、干涉檢查 | mechanical/cad/README.md | 只寫現行版號並連結 |
 | 團隊規則與分工 | CONTRIBUTING.md | 連結 |
@@ -45,6 +48,7 @@
 | `CONTRIBUTING.md` | `docs/git_guide.md`、`.github/pull_request_template.md` | 規則與操作說明、PR 模板 |
 | `docs/git_guide.md` | `CONTRIBUTING.md` | 操作說明不得與規則矛盾 |
 | `docs/README.md` | `tools/check_sync.py`、`AGENTS.md` | 文件結構改變時，連動檢查與給 AI 助手的說明要跟著改 |
+| `pin-budget/` | `docs/interfaces.md`、`hardware/boards/` | 腳位改變時，介面表的網路名稱與原理圖要一致 |
 
 ## 文件維護
 
