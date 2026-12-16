@@ -1,4 +1,4 @@
-"""Generate the avionics bay concept model (avbay v1.9; AVBAY_VERSION=v1_8 for v1.8) in SOLIDWORKS.
+"""Generate the avionics bay concept model (avbay v1.9) in SOLIDWORKS.
 
 v1.9: v1.8 C1 with the structural changes of the 2026-12-12 review (see the v1.9 PARAMS block).
 
@@ -87,10 +87,11 @@ dimensions live in PARAMS (mm).
 Requirements: Windows, SOLIDWORKS 2018 or later, Python 3.10+, pywin32.
 Usage:        python mechanical/cad/build_avbay.py [--out DIR]
 
-The nose cone itself is not part of the output; its inner profile (measured
-from NOSE_v1.SLDPRT) is used only for the printed clearance report, and
-fitcheck_nose.py places the result inside the real nose cone. Nothing here
-is a strength, thermal or manufacturing check.
+The nose cone itself is not part of the output; the inner profile of the
+structures team's NOSE_v3 (measured, NOSE_V3 below) is used for the printed
+clearance report, the centering ring radius and the radial screw length, and
+build_rocket.py places the result inside NOSE_v3. Nothing here is a strength,
+thermal or manufacturing check.
 """
 
 from __future__ import annotations
@@ -105,11 +106,9 @@ import pythoncom
 import win32com.client
 from win32com.client import VARIANT
 
-# v1.9 = v1.8 C1 plus the structural changes of the 2026-12-12 review (see the v1.9 block below);
-# AVBAY_VERSION=v1_8 rebuilds v1.8 unchanged. v1.3 was a separate experiment; its files are left alone
-VERSION = os.environ.get("AVBAY_VERSION", "v1_9")
-if VERSION not in ("v1_8", "v1_9"):
-    raise SystemExit(f"AVBAY_VERSION must be v1_8 or v1_9, not {VERSION!r}")
+# v1.9 = v1.8 C1 plus the structural changes of the 2026-12-12 review (see the v1.9 block below).
+# Only v1.9 is kept; the files of v1.8 and earlier were removed (2026-12-16) and stay in git history.
+VERSION = "v1_9"
 PREFIX = f"avbay_{VERSION}_"
 
 # ---------------------------------------------------------------- parameters
@@ -327,8 +326,40 @@ def haack_profile(h):
     return prof
 
 
+# NOSE_v3 (structures team, mechanical/cad/nose_v3/), measured from the part files on 2026-12-16:
+# (distance from the cone's open end toward the tip, radius). Outer = glass layer
+# (NOSE_v3_玻纖層, 3.5 thick at the base); inner = the printed mold left inside it (NOSE_vx3_模具,
+# 1.5 thick at the base). The cone is 500 long including the tip (NOSE_vx3_tip, 44.3); it has no
+# shoulder, so NOSE_v2's shoulder (bore r 67 up to station 100) is kept for now and the cone's
+# open end is put at station 80, where the NOSE_v2 cone started.
+NOSE_V3_OUTER = [(0.0, 73.5), (13.2, 73.45), (26.5, 73.29), (39.7, 73.04), (52.9, 72.68), (66.1, 72.21),
+                 (79.3, 71.65), (92.5, 70.98), (105.7, 70.21), (118.9, 69.35), (132.0, 68.38),
+                 (145.1, 67.31), (158.2, 66.14), (171.3, 64.87), (184.4, 63.51), (197.4, 62.05),
+                 (210.4, 60.49), (223.3, 58.84), (236.3, 57.09), (249.1, 55.25), (262.0, 53.32),
+                 (274.8, 51.30), (287.6, 49.18), (300.3, 46.98), (313.0, 44.70), (325.7, 42.32),
+                 (338.3, 39.86), (350.8, 37.32), (363.3, 34.69), (375.8, 31.98), (388.2, 29.20)]
+NOSE_V3_INNER = [(0.0, 68.5), (10.0, 68.5), (20.8, 68.37), (31.3, 68.21), (41.7, 67.99), (52.1, 67.70),
+                 (62.5, 67.35), (72.9, 66.93), (83.3, 66.46), (93.6, 65.91), (104.0, 65.31), (114.4, 64.64),
+                 (124.7, 63.91), (135.0, 63.12), (145.3, 62.27), (155.6, 61.36), (165.9, 60.38),
+                 (176.2, 59.35), (186.4, 58.25), (196.6, 57.10), (206.8, 55.89), (217.0, 54.62),
+                 (227.1, 53.29), (237.3, 51.90), (247.4, 50.46), (257.4, 48.96), (267.5, 47.40),
+                 (277.5, 45.79), (287.5, 44.13), (297.4, 42.41), (307.4, 40.64), (317.3, 38.82),
+                 (327.1, 36.95), (337.0, 35.02), (346.8, 33.05), (356.5, 31.02), (366.3, 28.95),
+                 (375.9, 26.83), (385.6, 24.66), (395.2, 22.44), (404.8, 20.18), (414.4, 17.87),
+                 (423.9, 15.52), (433.4, 13.13), (442.8, 10.69), (452.2, 8.21), (455.7, 7.27), (455.71, 0.0)]
+NOSE_V3_BASE = 80.0  # station of the cone's open end (see above)
+
+
+def nose_v3_profile():
+    """Inner surface (station, radius): NOSE_v2 shoulder bore r 67 up to station 100, then NOSE_v3."""
+    cone = [(NOSE_V3_BASE + s, r) for s, r in NOSE_V3_INNER]
+    return [(0.0, 67.0), (100.0, 67.0), (100.01, interp(cone, 100.01))] + [(z, r) for z, r in cone if z > 100.01]
+
+
 def nose_name(p):
     """File stem of the nose cone used for checks, and a label for reports."""
+    if p.get("nose_v3"):
+        return "NOSE_v3", "NOSE_v3 (structures team)"
     h = p.get("nose_haack")
     if h:
         kind = "lvhaack" if abs(h["C"] - 1.0 / 3.0) < 1e-6 else ("vonkarman" if h["C"] == 0 else f"haack{h['C']:.2f}")
@@ -416,15 +447,17 @@ if VERSION == "v1_9":
         tracker_cradle={"bands": (115.0, 185.0), "band_h": 12.0, "pad": 4.0, "lip": 3.0},
         centering_ring={"thk": 6.0, "z_top": 217.0, "gap": 0.5},
         vents={"station": 135.0, "dia": 4.8},  # four, at 0 / 90 / 180 / 270 deg
-        nose_suffix="_v1_9",
+        # 2026-12-16: the structures team's NOSE_v3 replaces the proposed LV-Haack cone; the screw
+        # and vent holes are cut into it by build_nose_v3.py
+        nose_v3=True,
     )
     # screw length: from the bottom of its tapped hole to the cone's outer surface at its station
-    _sc, _h = PARAMS["metal_bulkhead"]["screws"], PARAMS["nose_haack"]
-    _st = PARAMS["mount_station"] + _sc["z"] - 80.0  # above the cone base
-    _sc["len"] = round(haack_radius(_h["len"] - _st, _h["len"], _h["base_r"], _h["C"])
-                       - (PARAMS["bulkhead_dia"] / 2 - _sc["depth"]), 2)
+    _sc = PARAMS["metal_bulkhead"]["screws"]
+    _st = PARAMS["mount_station"] + _sc["z"] - NOSE_V3_BASE  # above the cone's open end
+    _sc["len"] = round(interp(NOSE_V3_OUTER, _st) - (PARAMS["bulkhead_dia"] / 2 - _sc["depth"]), 2)
 
-PARAMS["nose_profile"] = (haack_profile(PARAMS["nose_haack"]) if PARAMS.get("nose_haack")
+PARAMS["nose_profile"] = (nose_v3_profile() if PARAMS.get("nose_v3")
+                          else haack_profile(PARAMS["nose_haack"]) if PARAMS.get("nose_haack")
                           else nose_profile(PARAMS["nose_stretch"]))
 
 MM = 1e-3
