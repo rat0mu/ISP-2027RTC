@@ -60,3 +60,6 @@ tests/output/
 
 # Claude Code local settings
 .claude/
+
+# Vendor datasheets are copyrighted; keep PDFs local only (index in hardware/datasheets/README.md)
+hardware/datasheets/*.pdf

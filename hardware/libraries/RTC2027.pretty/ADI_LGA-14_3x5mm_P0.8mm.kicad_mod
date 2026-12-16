@@ -1,0 +1,313 @@
+(footprint "ADI_LGA-14_3x5mm_P0.8mm"
+	(version 20260206)
+	(generator "pcbnew")
+	(generator_version "10.0")
+	(layer "F.Cu")
+	(descr "ADI CC-14-1 LGA-14 3x5x1 mm (ADXL375/ADXL345), recommended land pattern per ADXL375 datasheet Rev. B Fig. 38")
+	(tags "LGA ADXL375 ADXL345 ADI")
+	(property "Reference" "REF**"
+		(at 0 -3.72 0)
+		(layer "F.SilkS")
+		(uuid "07610256-c7ec-4d6c-aeb8-dc55f7811a0b")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Value" "ADI_LGA-14_3x5mm_P0.8mm"
+		(at 0 3.72 0)
+		(layer "F.Fab")
+		(uuid "32fc6f0c-8c8c-4b7c-9685-bc7c598607ad")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Datasheet" ""
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "934d0028-f27f-4958-9a58-3afe435abcb5")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(property "Description" ""
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "fd1f99b1-ddba-4455-b8fd-40b90eafecd6")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(attr smd)
+	(duplicate_pad_numbers_are_jumpers no)
+	(fp_line
+		(start -1.87 -2.87)
+		(end -1.87 -2.47)
+		(stroke
+			(width 0.12)
+			(type solid)
+		)
+		(layer "F.SilkS")
+		(uuid "68303683-51eb-4711-b3bf-1a533f1bb297")
+	)
+	(fp_line
+		(start -1.87 -2.87)
+		(end -1.47 -2.87)
+		(stroke
+			(width 0.12)
+			(type solid)
+		)
+		(layer "F.SilkS")
+		(uuid "ee5f8772-ae27-40eb-b35f-4abb8db170be")
+	)
+	(fp_line
+		(start -1.87 2.87)
+		(end -1.87 2.47)
+		(stroke
+			(width 0.12)
+			(type solid)
+		)
+		(layer "F.SilkS")
+		(uuid "57ce97e9-3699-4d42-ae85-266f2a745189")
+	)
+	(fp_line
+		(start -1.87 2.87)
+		(end -1.47 2.87)
+		(stroke
+			(width 0.12)
+			(type solid)
+		)
+		(layer "F.SilkS")
+		(uuid "c31eabae-19a7-4bc3-8a0b-7f91f48daaea")
+	)
+	(fp_line
+		(start 1.87 -2.87)
+		(end 1.47 -2.87)
+		(stroke
+			(width 0.12)
+			(type solid)
+		)
+		(layer "F.SilkS")
+		(uuid "8361ff80-51a6-45ab-b6a8-1486113192c2")
+	)
+	(fp_line
+		(start 1.87 -2.87)
+		(end 1.87 -2.47)
+		(stroke
+			(width 0.12)
+			(type solid)
+		)
+		(layer "F.SilkS")
+		(uuid "92cfa32c-0802-4f3b-8218-40ffeb40e3b1")
+	)
+	(fp_line
+		(start 1.87 2.87)
+		(end 1.47 2.87)
+		(stroke
+			(width 0.12)
+			(type solid)
+		)
+		(layer "F.SilkS")
+		(uuid "3d79d396-d5ee-4bac-81c8-3b4cf46e21b4")
+	)
+	(fp_line
+		(start 1.87 2.87)
+		(end 1.87 2.47)
+		(stroke
+			(width 0.12)
+			(type solid)
+		)
+		(layer "F.SilkS")
+		(uuid "560e8672-1def-4078-adf1-7f72a6a3ea4d")
+	)
+	(fp_circle
+		(center -2.2 -2.95)
+		(end -2.1 -2.95)
+		(stroke
+			(width 0.2)
+			(type solid)
+		)
+		(fill yes)
+		(layer "F.SilkS")
+		(uuid "25363729-7f13-4258-882b-c8fb0636f8ca")
+	)
+	(fp_rect
+		(start -1.92 -2.92)
+		(end 1.92 2.92)
+		(stroke
+			(width 0.05)
+			(type solid)
+		)
+		(fill no)
+		(layer "F.CrtYd")
+		(uuid "901e0fe1-f5bf-474b-abe3-a55445584696")
+	)
+	(fp_line
+		(start -1.5 -1.75)
+		(end -0.75 -2.5)
+		(stroke
+			(width 0.1)
+			(type solid)
+		)
+		(layer "F.Fab")
+		(uuid "4879d7c9-b7cc-4a01-926d-fbfc55885997")
+	)
+	(fp_line
+		(start -1.5 2.5)
+		(end -1.5 -1.75)
+		(stroke
+			(width 0.1)
+			(type solid)
+		)
+		(layer "F.Fab")
+		(uuid "ccfb32cc-ab13-4850-9729-c5751ea5df91")
+	)
+	(fp_line
+		(start -0.75 -2.5)
+		(end 1.5 -2.5)
+		(stroke
+			(width 0.1)
+			(type solid)
+		)
+		(layer "F.Fab")
+		(uuid "d78253ba-156c-47fe-8dd4-080514726ca7")
+	)
+	(fp_line
+		(start 1.5 -2.5)
+		(end 1.5 2.5)
+		(stroke
+			(width 0.1)
+			(type solid)
+		)
+		(layer "F.Fab")
+		(uuid "8b17889b-42b2-4bb0-b774-72240a9b45a2")
+	)
+	(fp_line
+		(start 1.5 2.5)
+		(end -1.5 2.5)
+		(stroke
+			(width 0.1)
+			(type solid)
+		)
+		(layer "F.Fab")
+		(uuid "f0f5f027-de2d-47cf-bad1-61a628c001e3")
+	)
+	(fp_text user "${REFERENCE}"
+		(at 0 0 0)
+		(layer "F.Fab")
+		(uuid "2562932e-5e6b-43b7-b54c-d27a80e1912e")
+		(effects
+			(font
+				(size 0.75 0.75)
+				(thickness 0.1)
+			)
+		)
+	)
+	(pad "1" smd rect
+		(at -1.0975 -2)
+		(size 1.145 0.55)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(uuid "53dbab3e-b982-4ed8-8072-ea58b5f2b4f9")
+	)
+	(pad "2" smd rect
+		(at -1.0975 -1.2)
+		(size 1.145 0.55)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(uuid "7de4d6fa-ac90-4b7a-92d1-643b8fe0b691")
+	)
+	(pad "3" smd rect
+		(at -1.0975 -0.4)
+		(size 1.145 0.55)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(uuid "a2d22dec-e3ec-46ab-b023-e18dacfb8828")
+	)
+	(pad "4" smd rect
+		(at -1.0975 0.4)
+		(size 1.145 0.55)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(uuid "78b00946-9557-46a0-9c7c-152de783376b")
+	)
+	(pad "5" smd rect
+		(at -1.0975 1.2)
+		(size 1.145 0.55)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(uuid "3243758b-6b12-4c3d-b640-9b561bd86519")
+	)
+	(pad "6" smd rect
+		(at -1.0975 2)
+		(size 1.145 0.55)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(uuid "74b50dd2-49e9-4631-93a3-affaf91ff628")
+	)
+	(pad "7" smd rect
+		(at 0 2.0975)
+		(size 0.55 1.145)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(uuid "888a81c1-926e-48e7-b7cf-140f2185f59a")
+	)
+	(pad "8" smd rect
+		(at 1.0975 2)
+		(size 1.145 0.55)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(uuid "47bad026-600d-45c9-a53d-d1fa96e25b49")
+	)
+	(pad "9" smd rect
+		(at 1.0975 1.2)
+		(size 1.145 0.55)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(uuid "1a8ba1a9-b36c-4198-89eb-ffbb55cd435e")
+	)
+	(pad "10" smd rect
+		(at 1.0975 0.4)
+		(size 1.145 0.55)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(uuid "b9a0bf06-eb29-4c25-a9b2-789539c3a8a3")
+	)
+	(pad "11" smd rect
+		(at 1.0975 -0.4)
+		(size 1.145 0.55)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(uuid "84df9563-1766-43c5-ab4a-b1127cb90be7")
+	)
+	(pad "12" smd rect
+		(at 1.0975 -1.2)
+		(size 1.145 0.55)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(uuid "da015eee-3f7a-41d5-80c6-26c77a8f3f28")
+	)
+	(pad "13" smd rect
+		(at 1.0975 -2)
+		(size 1.145 0.55)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(uuid "2e02ca66-eee9-41e8-90aa-cf3b2c34463d")
+	)
+	(pad "14" smd rect
+		(at 0 -2.0975)
+		(size 0.55 1.145)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(uuid "61b8f048-0cc3-4847-af40-b43a81a6cd79")
+	)
+	(embedded_fonts no)
+	(model "${KICAD10_3DMODEL_DIR}/Package_LGA.3dshapes/LGA-14_3x5mm_P0.8mm_LayoutBorder1x6y.step"
+		(offset
+			(xyz 0 0 0)
+		)
+		(scale
+			(xyz 1 1 1)
+		)
+		(rotate
+			(xyz 0 0 0)
+		)
+	)
+)
