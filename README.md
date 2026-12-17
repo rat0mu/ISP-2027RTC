@@ -45,8 +45,4 @@ git branch --show-current
 - [協作規範](CONTRIBUTING.md)：分支、提交、PR 與審查要求。
 - [驗證與版本](CONTRIBUTING.md#8-驗證與版本) · [常見問題](docs/git_guide.md#常見問題)。
 
-修改文件前先看 [唯一來源與連動修改規則](docs/README.md#唯一來源)：改一個文件時，相關文件要在同一個 PR 一起改，CI 會檢查。
-
-## 授權
-
-授權待團隊決定；第三方資產保留各自的來源與授權資訊。
+修改文件請前先看 [唯一來源與連動修改規則](docs/README.md#唯一來源)：改一個文件時，相關文件要在同一個 PR 一起改，CI 會檢查。
