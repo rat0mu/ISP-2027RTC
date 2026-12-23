@@ -19,7 +19,7 @@
 
 | 元件 | 匯流排 | MCU 腳位（SCK/MOSI/MISO/CS、SDA/SCL、TX/RX 或 GPIO） | 中斷／DRDY／BUSY 腳 | 供電電壓 | I/O 電平 | I2C 位址／SPI 模式 | 速率 | 備註 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 氣壓計 MS5611 | SPI1 | SPI1_SCK/MISO/MOSI、CS_BARO | 無 | 3.3 V | 3.3 V | SPI 模式 0 或 3（PS 接 GND） | 待定 | 草案；腳位見 [腳位表](../pin-budget/f405vg_main_pins.md) |
+| 氣壓計 BMP390 | SPI1 | SPI1_SCK/MISO/MOSI、CS_BARO | BARO_INT（PE6） | 3.3 V | 3.3 V | SPI 4 線，模式 0 或 3 | 待定 | 草案；腳位見 [腳位表](../pin-budget/f405vg_main_pins.md) |
 | IMU BMI088（加速度） | SPI1 | SPI1_SCK/MISO/MOSI、CS_ACC | IMU_ACC_INT（INT1） | 3.3 V | 3.3 V | SPI 模式 0 或 3（PS 接 GND） | 待定 | 草案 |
 | IMU BMI088（陀螺） | SPI1 | SPI1_SCK/MISO/MOSI、CS_GYRO | IMU_GYR_INT（INT3） | 3.3 V | 3.3 V | SPI 模式 0 或 3 | 待定 | 草案；INT2、INT4 未接 |
 | 高 g 加速度計 ADXL375 | SPI1 | SPI1_SCK/MISO/MOSI、CS_HIGHG | HIGHG_INT（INT1） | 3.3 V | 3.3 V | SPI 模式 3，4 線 | 待定 | 草案 |

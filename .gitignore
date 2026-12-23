@@ -19,6 +19,8 @@ fp-info-cache
 *-backups/
 *_backups/
 *_autosave*
+.history/
+*.bak
 
 # SOLIDWORKS lock files created while a document is open
 ~$*

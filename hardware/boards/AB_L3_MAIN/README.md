@@ -14,7 +14,7 @@
 | --- | --- | --- |
 | 供電 | `01_power.kicad_sch` | 2S 電池輸入、2 A 保險絲、TVS、肖特基 OR（電池／USB）、AP63205 5 V、AP63203 3.3 V、電池電壓分壓 |
 | MCU | `02_mcu.kicad_sch` | STM32F405VGT6、去耦、VCAP、8 MHz HSE、BOOT0／BOOT1 |
-| 感測器 | `03_sensors.kicad_sch` | MS5611、BMI088、ADXL375（SPI1）、MMC5983MA（I2C1）、CS 與 I2C 上拉 |
+| 感測器 | `03_sensors.kicad_sch` | BMP390、BMI088、ADXL375（SPI1）、MMC5983MA（I2C1）、CS 與 I2C 上拉 |
 | 記錄 | `04_logging.kicad_sch` | microSD（SDIO 4-bit）、上拉、卡偵測 |
 | 通訊 | `05_comms.kicad_sch` | E22-900M22S（SPI2）、MAX-M10S（USART3、PPS、主動天線偏壓）、COMM-001 限流電阻與暫用接頭 |
 | 點火 | `06_pyro.kicad_sch` | 獨立點火電源（5 A 保險絲）、ARM 開關接頭與偵測、ARM LED、高側 P-MOS 致能、兩路低側 N-MOS、導通檢測 |
@@ -26,10 +26,10 @@
 
 | 檢查 | 結果 | 日期 |
 | --- | --- | --- |
-| ERC（kicad-cli 10.0.9，根頁） | 0 錯誤、0 警告 | 2026-12-16 |
-| 網路命名 | 匯出網表 144 個網路，無自動命名網路；50 個未用腳皆標 NC | 2026-12-16 |
-| 短路網路、單腳網路 | 0 | 2026-12-16 |
-| 可讀性 | 7 頁已 render 檢視；豁免項見 design-intake.md | 2026-12-16 |
+| ERC（kicad-cli 10.0.9，根頁） | 0 錯誤、0 警告 | 2026-12-23 |
+| 網路命名 | 匯出網表 144 個網路，無自動命名網路；49 個未用腳皆標 NC | 2026-12-23 |
+| 短路網路、單腳網路 | 0 | 2026-12-23 |
+| 可讀性 | 7 頁已 render 檢視（2026-12-17 重看感測器與 MCU 頁）；豁免項見 design-intake.md | 2026-12-17 |
 | 第二人審查、PCB、DRC、板級測試 | 尚未執行 | — |
 
 ERC 通過只代表接線一致，不代表元件值、額定或電路正確，也不代表硬體或飛行就緒。
@@ -49,4 +49,5 @@ ERC 通過只代表接線一致，不代表元件值、額定或電路正確，�
 9. **LoRa 射頻**：E22 輸出到 U.FL 之間的低通濾波、兩支 923 MHz 天線的分配（rf_antenna_layout.md 待決 2）、TXEN／RXEN 是否改用 DIO2 自動控制。
 10. **選料**：石英（CL）、電感（Isat ≥ 1.35 A、DCR）、保險絲、TVS、LED、蜂鳴器、microSD 座、USB-C 座、SWD 接頭、電池與點火頭接頭的料號與封裝；多數 footprint 尚未指定。
 11. **MCU AF 交叉核對**：腳位依 DS8626 排定，尚未用 STM32CubeMX 驗證；PA9 未接 VBUS 偵測。
-12. **資料記錄方式**：architecture 中 microSD 仍是「候選」，有提議改 SPI NOR Flash。
+12. **氣壓計異構**：本板改用 BMP390 後與備援同型號，與 architecture 的設計原則衝突，見 [architecture.md 待確認](../../../docs/architecture.md#待確認)。
+13. **資料記錄方式**：architecture 中 microSD 仍是「候選」，有提議改 SPI NOR Flash。

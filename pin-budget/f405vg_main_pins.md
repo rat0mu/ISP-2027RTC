@@ -1,6 +1,6 @@
 # 主系統 MCU 腳位表（STM32F405VGT6，LQFP100）
 
-狀態：草案，待 P2（主系統韌體）與 P5（主系統板）審查。最後更新：2026-12-16。
+狀態：草案，待 P2（主系統韌體）與 P5（主系統板）審查。最後更新：2026-12-17。
 
 本表是主系統板 AB_L3_MAIN 的 MCU 腳位分配唯一來源，與 [hardware/boards/AB_L3_MAIN](../hardware/boards/AB_L3_MAIN/README.md) 的原理圖一致；兩邊不同時以原理圖為準，並回頭修正本表。連到各元件的匯流排、電壓與位址見 [介面規格](../docs/interfaces.md#主系統stm32f405)。
 
@@ -10,8 +10,8 @@
 
 | 功能 | 周邊 | 腳位 |
 | --- | --- | --- |
-| 感測器 SPI（MS5611、BMI088、ADXL375） | SPI1 | PA5 SCK、PA6 MISO、PA7 MOSI；CS：PC4 氣壓、PC5 BMI088 加速度、PB0 BMI088 陀螺、PB1 ADXL375 |
-| 感測器中斷 | EXTI | PE7 BMI088 INT1、PE8 BMI088 INT3、PE9 ADXL375 INT1、PE10 MMC5983MA INT |
+| 感測器 SPI（BMP390、BMI088、ADXL375） | SPI1 | PA5 SCK、PA6 MISO、PA7 MOSI；CS：PC4 氣壓、PC5 BMI088 加速度、PB0 BMI088 陀螺、PB1 ADXL375 |
+| 感測器中斷 | EXTI | PE6 BMP390 INT、PE7 BMI088 INT1、PE8 BMI088 INT3、PE9 ADXL375 INT1、PE10 MMC5983MA INT |
 | 磁力計 I2C | I2C1 | PB6 SCL、PB7 SDA |
 | LoRa（E22-900M22S） | SPI2 | PB13 SCK、PB14 MISO、PB15 MOSI、PB12 NSS；PE11 BUSY、PE12 DIO1、PE13 DIO2、PE14 NRST、PE15 TXEN、PD0 RXEN |
 | GNSS（MAX-M10S） | USART3 + TIM4 | PD8 TX→GNSS RXD、PD9 RX←GNSS TXD、PD12 PPS（TIM4_CH1）、PD10 RESET_N、PD11 EXTINT |
@@ -35,7 +35,7 @@
 | 2 | PE3 | LED_STAT1 | GPIO |  |
 | 3 | PE4 | LED_STAT2 | GPIO |  |
 | 4 | PE5 | —（未用） |  |  |
-| 5 | PE6 | —（未用） |  |  |
+| 5 | PE6 | BARO_INT | GPIO（EXTI6） | BMP390 INT；2026-12-17 由未用改為使用 |
 | 6 | VBAT | +3V3 |  | 接 +3V3（無備用電池） |
 | 7 | PC13 | —（未用） |  |  |
 | 8 | PC14 | —（未用） |  |  |

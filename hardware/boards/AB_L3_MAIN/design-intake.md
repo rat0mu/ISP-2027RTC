@@ -4,7 +4,7 @@
 
 ## scope
 State: given — Source: 2026-12-16 使用者需求；[architecture.md](../../../docs/architecture.md)
-- 功能區塊：2S 18650 輸入保護、5 V 與 3.3 V 降壓（3.3 V 以 1 A 設計）、STM32F405VGT6、MS5611＋BMI088＋ADXL375（SPI1）、MMC5983MA（I2C1）、E22-900M22S（SPI2，923 MHz）、MAX-M10S（USART3＋PPS）、COMM-001 互報 UART（USART6）、microSD（SDIO 4-bit）、兩路 MOSFET 點火＋獨立點火電源與 ARM 開關、導通檢測與電池電壓 ADC、蜂鳴器、狀態 LED、USB 除錯、SWD。
+- 功能區塊：2S 18650 輸入保護、5 V 與 3.3 V 降壓（3.3 V 以 1 A 設計）、STM32F405VGT6、BMP390＋BMI088＋ADXL375（SPI1）、MMC5983MA（I2C1）、E22-900M22S（SPI2，923 MHz）、MAX-M10S（USART3＋PPS）、COMM-001 互報 UART（USART6）、microSD（SDIO 4-bit）、兩路 MOSFET 點火＋獨立點火電源與 ARM 開關、導通檢測與電池電壓 ADC、蜂鳴器、狀態 LED、USB 除錯、SWD。
 - 介面：電池接頭、ARM 開關接頭、兩個點火頭接頭、U.FL ×2（923 MHz、GNSS）、USB-C、SWD 10-pin、COMM-001（暫用 1×3 接頭，待層間接頭腳位）。
 - 偏離 architecture.md 的地方：MCU 改 LQFP100 的 VGT6（使用者 2026-12-16 決定，architecture.md 已同步）；電源與 923 MHz 無線電依使用者指示畫在本板，與 architecture.md 的分層（第 2 層電源、第 4 層通訊）不同，見待決。
 
@@ -39,6 +39,7 @@ State: decided — SWD 10-pin（ARM Cortex 1.27 mm）燒錄除錯；USB-C 作韌
 
 ## departures
 - 2026-12-16：官方 `Sensor_Pressure:MS5611-01BA` 與 `Sensor_Motion:BMI088` 的 SDO 腳型別為 Output，三顆感測器共用 SPI1_MISO 時 ERC 會報 Output 對 Output。改用 RTC2027 庫的同腳位副本，SDO／SDO1／SDO2 改為 tri_state（規格書：CS 為高時 SDO 高阻抗）。腳位座標、編號與官方相同。
+- 2026-12-17：主系統氣壓計由 MS5611 改為 BMP390（使用者在 KiCad 繪製符號與接線）。RTC2027 `BMP390` 改為使用者畫的緊湊外形（兩側各 5 腳），以 Konnect 修正腳型別：VDD／VDDIO／VSS(3) 為 power_in、SDO 為 tri_state（與 BMI088、ADXL375 共用 SPI1_MISO）、SDI 雙向、INT 輸出。INT 新增網路 BARO_INT 接 PE6。感測器頁去耦電容移到各 IC 旁，上拉電阻集中在右側。主備因此同用 BMP390，與 architecture.md 的異構原則衝突，待團隊決定（見 [architecture.md 待確認](../../../docs/architecture.md#待確認)）。
 
 ## circuit departures
 | Block | Baseline (document, revision, figure) | Departure | Reason and evidence |
@@ -46,7 +47,7 @@ State: decided — SWD 10-pin（ARM Cortex 1.27 mm）燒錄除錯；USB-C 作韌
 | 5 V／3.3 V 降壓 | Diodes AP63200/01/03/05 DS41326 Rev. 3-2，Fig. 21 | L 取 4.7 µH；EN 直接接 VIN | 電感值依 §10 公式計算（下表）；§3「EN 可直接接 VIN」 |
 | 電池輸入保護 | 無參考電路 | 保險絲＋雙向 TVS＋肖特基 OR | 反接由肖特基擋；過放保護未做（見待決） |
 | STM32F405 電源與時脈 | ST DS8626 Rev 12，Fig. 21 Power supply scheme | VDDA 經磁珠 | 改善 ADC 雜訊；仍符合 VDDA＝VDD |
-| MS5611 | TE MS5611-01BA03 Rev B3，Decoupling capacitor | 無 | PS 接 GND 選 SPI |
+| BMP390 | Bosch BST-BMP390-DS002 rev 1.7，Fig. 24 與 Table 52，SPI 4 線接法 | 無 | VDD、VDDIO 各 100 nF（C309、C301）；與 Fig. 24 的 C1、C2 建議值相同；CSB 由 MCU 控制選 SPI。2026-12-23 以網表核對 10 支腳，與 Table 52 一致 |
 | BMI088 | Bosch BMI088 規格書 | 無；INT2、INT4 不接 | PS 接 GND 選 SPI |
 | ADXL375 | ADI ADXL375 Rev. B，Power supply decoupling | VS 1 µF 用陶瓷取代鉭電容 | 體積；需確認 DC bias 後容值 |
 | MMC5983MA | MEMSIC MMC5983MA Rev A，I2C dual supply 接法 | 無 | SPI_CS 接 VDDIO 選 I2C |
@@ -99,7 +100,7 @@ State: decided — SWD 10-pin（ARM Cortex 1.27 mm）燒錄除錯；USB-C 作韌
 ### 可讀性驗收（2026-12-16）
 - 7 頁皆為 A3（420 × 297 mm），已 render 檢視，內容都在圖框內。
 - 02_mcu：check_schematic_overlaps 0 個重疊。
-- 已知外觀問題（豁免，不影響連線）：03_sensors 的 U303 兩個 +3V3 符號文字相疊、U304 的 MAG_INT 與 MAG_CAP 標籤相近；05_comms 的 U502 VCC／VCC_IO 兩個 +3V3 符號文字相疊。
+- 已知外觀問題（豁免，不影響連線）：05_comms 的 U502 VCC／VCC_IO 兩個 +3V3 符號文字相疊；03_sensors 的 U304 MAG_CAP 網路名稱仍與 MAG_INT 標籤相疊（2026-12-23 render 確認）。03_sensors 的 U303 +3V3 相疊已在 2026-12-17 重排時消除。
 - Verdict：ACCEPTED（附上述豁免）。
 
 ## board decisions
