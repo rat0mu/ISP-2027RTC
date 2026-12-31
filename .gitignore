@@ -61,5 +61,12 @@ tests/output/
 # Claude Code local settings
 .claude/
 
+# Gemini local settings
+.gemini/
+
+# KiCad local history and library backup
+hardware/boards/AB_L3_MAIN/.history/
+hardware/libraries/RTC2027.bak
+
 # Vendor datasheets are copyrighted; keep PDFs local only (index in hardware/datasheets/README.md)
 hardware/datasheets/*.pdf
