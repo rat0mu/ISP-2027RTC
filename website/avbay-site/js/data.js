@@ -21,7 +21,7 @@ export const STATS = [
 export const SYSTEMS = [
   { name: '主系統', freq: '923 MHz LoRa', color: '#4da3ff', role: '飛行狀態判斷、減速傘與主傘點火、主遙測、完整資料記錄', hw: 'STM32F405RGT6' },
   { name: '備援系統', freq: '433 MHz LoRa', color: '#ffa94d', role: '獨立判斷飛行狀態、點火、回報位置、記錄', hw: 'STM32L476RGT6' },
-  { name: '公版 GPS 追蹤器', freq: 'Meshtastic TW ≈ 920.125 MHz', color: '#6dff9a', role: '大會規定的定位回報，與航電電氣上無連接', hw: '大會提供（Rocket Beacon）' },
+  { name: '公版 GPS 追蹤器', freq: 'LoRa 923.875 MHz', color: '#6dff9a', role: '大會規定的定位回報，與航電電氣上無連接', hw: '大會提供（Rocket Beacon）' },
   { name: '地面站', freq: '923 MHz + 433 MHz 兩台接收端', color: '#b78bff', role: '分別接收主備遙測', hw: '硬體與軟體待確認' },
 ];
 
@@ -100,7 +100,7 @@ export const INFO = {
     tag: '大會提供 · 佔位', status: '尺寸取自簡報畫面，未實測',
     summary: '台灣盃公版 GPS 追蹤器（Rocket Beacon），直立放在設備艙內，GPS 朝向開口側、天線垂直向上，由 +X 開口取放。與航電電氣上無連接。',
     specs: [['佔位尺寸', '36 × 57 × 106'], ['板子', '106 × 57 PCB；一面 LoRa、GPS、MCU 與 18650 座（高約 23）'], ['另一面', '90° SMA 與 XT30（高約 11）'], ['站位 z', '158 至 264']],
-    bullets: ['艙內固定座尚未設計；實際頻率若為 923.875 MHz，與主遙測 923 MHz 只差約 0.875 MHz，需向大會確認。'],
+    bullets: ['艙內固定座尚未設計；中心頻率 923.875 MHz，與主遙測 923 MHz 只差 0.875 MHz，主遙測頻率是否移開待決。'],
     docs: ['mechanical/cad/README.md（公版 GPS 追蹤器）', 'docs/interfaces.md（RF-001）'],
   },
   gps: {
@@ -134,7 +134,7 @@ export const ANTENNAS = [
     status: '概念',
   },
   {
-    id: 'antTrk', part: 'antTrk', color: '#6dff9a', name: '追蹤器 LoRa 天線', role: '公版 GPS 追蹤器（大會規定）', freq: 'Meshtastic TW，頻率槽 1，約 920.125 MHz',
+    id: 'antTrk', part: 'antTrk', color: '#6dff9a', name: '追蹤器 LoRa 天線', role: '公版 GPS 追蹤器（大會規定）', freq: 'LoRa，中心頻率 923.875 MHz（大會規則 V4）',
     where: '頂蓋頂面 (14, +14)，垂直向上', dims: 'Ø6 × 80（尖端 z 366）', feed: '追蹤器自帶',
     notes: ['與主遙測 923 MHz 在同一頻段、同一個艙內，需實測並協調頻道與發射時序。'],
     status: '大會提供',
