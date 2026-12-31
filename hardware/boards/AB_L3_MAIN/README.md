@@ -49,5 +49,4 @@ ERC 通過只代表接線一致，不代表元件值、額定或電路正確，�
 9. **LoRa 射頻**：E22 輸出到 U.FL 之間的低通濾波、兩支 923 MHz 天線的分配（rf_antenna_layout.md 待決 2）、TXEN／RXEN 是否改用 DIO2 自動控制。
 10. **選料**：石英（CL）、電感（Isat ≥ 1.35 A、DCR）、保險絲、TVS、LED、蜂鳴器、microSD 座、USB-C 座、SWD 接頭、電池與點火頭接頭的料號與封裝；多數 footprint 尚未指定。
 11. **MCU AF 交叉核對**：腳位依 DS8626 排定，尚未用 STM32CubeMX 驗證；PA9 未接 VBUS 偵測。
-12. **氣壓計異構**：本板改用 BMP390 後與備援同型號，與 architecture 的設計原則衝突，見 [architecture.md 待確認](../../../docs/architecture.md#待確認)。
-13. **資料記錄方式**：architecture 中 microSD 仍是「候選」，有提議改 SPI NOR Flash。
+12. **資料記錄方式**：architecture 中 microSD 仍是「候選」，有提議改 SPI NOR Flash。

@@ -39,7 +39,7 @@ State: decided — SWD 10-pin（ARM Cortex 1.27 mm）燒錄除錯；USB-C 作韌
 
 ## departures
 - 2026-12-16：官方 `Sensor_Pressure:MS5611-01BA` 與 `Sensor_Motion:BMI088` 的 SDO 腳型別為 Output，三顆感測器共用 SPI1_MISO 時 ERC 會報 Output 對 Output。改用 RTC2027 庫的同腳位副本，SDO／SDO1／SDO2 改為 tri_state（規格書：CS 為高時 SDO 高阻抗）。腳位座標、編號與官方相同。
-- 2026-12-17：主系統氣壓計由 MS5611 改為 BMP390（使用者在 KiCad 繪製符號與接線）。RTC2027 `BMP390` 改為使用者畫的緊湊外形（兩側各 5 腳），以 Konnect 修正腳型別：VDD／VDDIO／VSS(3) 為 power_in、SDO 為 tri_state（與 BMI088、ADXL375 共用 SPI1_MISO）、SDI 雙向、INT 輸出。INT 新增網路 BARO_INT 接 PE6。感測器頁去耦電容移到各 IC 旁，上拉電阻集中在右側。主備因此同用 BMP390，與 architecture.md 的異構原則衝突，待團隊決定（見 [architecture.md 待確認](../../../docs/architecture.md#待確認)）。
+- 2026-12-17：主系統氣壓計由 MS5611 改為 BMP390（使用者在 KiCad 繪製符號與接線）。RTC2027 `BMP390` 改為使用者畫的緊湊外形（兩側各 5 腳），以 Konnect 修正腳型別：VDD／VDDIO／VSS(3) 為 power_in、SDO 為 tri_state（與 BMI088、ADXL375 共用 SPI1_MISO）、SDI 雙向、INT 輸出。INT 新增網路 BARO_INT 接 PE6。感測器頁去耦電容移到各 IC 旁，上拉電阻集中在右側。主備因此同用 BMP390；主備異構要求已於 2026-12-17 取消（見 [architecture.md](../../../docs/architecture.md#元件選型)）。
 
 ## circuit departures
 | Block | Baseline (document, revision, figure) | Departure | Reason and evidence |
