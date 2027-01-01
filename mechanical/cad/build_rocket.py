@@ -47,7 +47,8 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--airframe", default=os.path.join(here, "airframe", "溯芎v1.SLDASM"))
     ap.add_argument("--nose-name", default="NOSE_v2", help="file stem of the nose cone component in the airframe")
-    ap.add_argument("--avbay", default=os.path.join(here, b.PREFIX + "assembly.SLDASM"))
+    ap.add_argument("--avbay", default=os.path.join(here, b.PREFIX + "assembly.SLDASM"),
+                    help="avbay assembly, e.g. avbay_v2_assembly.SLDASM (default: v1.9)")
     ap.add_argument("--no-nose-v3", action="store_true", help="keep the airframe's own nose cone")
     args = ap.parse_args()
     airframe_path, avbay_path = os.path.abspath(args.airframe), os.path.abspath(args.avbay)
@@ -81,9 +82,10 @@ def main():
 
     if sw.OpenDoc(avbay_path, 2) is None:  # an assembly must be loaded before it can be inserted
         raise SystemExit(f"could not open {avbay_path}")
-    lock_parts = [os.path.join(here, b.PREFIX + name + ".SLDPRT")
+    prefix = os.path.basename(avbay_path).replace("assembly.SLDASM", "")  # e.g. avbay_v2_
+    lock_parts = [os.path.join(here, prefix + name + ".SLDPRT")
                   for name in ("nose_lock", "nose_lock_key", "nose_gasket", "nose_centering_ring")]
-    lock_parts = [x for x in lock_parts if os.path.exists(x)]  # v1.1 has no twist lock
+    lock_parts = [x for x in lock_parts if os.path.exists(x)]  # v1.1 and v2 have no twist lock
     for path in v3_parts:
         if sw.OpenDoc(path, 1) is None:
             raise SystemExit(f"could not open {path}")
@@ -144,7 +146,11 @@ def main():
         print(f"NOSE_v3: open end at x = {x_open - b.NOSE_V3_BASE:.1f}, tip at about x = {x_open - nose_len:.1f}")
     else:
         nose_len = x_open - nb[0]
-    off = b.nose_lock_offset(b.PARAMS)
+    if prefix == "avbay_v2_":  # v2 has its own PARAMS (build_avbay_v2.py)
+        import build_avbay_v2 as v2  # noqa: E402
+        off = v2.PARAMS["mount_station"]
+    else:
+        off = b.nose_lock_offset(b.PARAMS)
     add(avbay_path, nose_frame(off))
     for path in lock_parts:
         add(path, nose_frame(0.0))
